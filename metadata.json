@@ -1,0 +1,42 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XS6ZEQVFWM50Y6GM5WG1FS",
+  "strategy": "manual-commit",
+  "branch": "feat/shopkeeper",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "README.md",
+    "dashboard.html",
+    "docs/demo.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 26164,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 4933008,
+    "output_tokens": 10328,
+    "api_call_count": 20
+  },
+  "redaction": {
+    "replacements": 655,
+    "layers": {
+      "betterleaks": 9,
+      "connection_string": 4,
+      "credential_key": 0,
+      "credential_value": 9,
+      "credentialed_uri": 3,
+      "entropy": 1216,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

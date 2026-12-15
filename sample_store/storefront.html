@@ -20,7 +20,7 @@ small{color:#776}.banner{background:#fff3cd;padding:10px 32px;font-size:14px}
 <main>
 <h2>This week's boxes</h2>
 <div class="grid">
-<div class="card"><h3>Sunshine Box</h3><p>Sunflowers and daisies.</p><p class="price">$39 / week</p><button>Subscribe</button></div>
+<div class="card"><h3>Sunshine Box</h3><p>Sunflowers and daisies.</p><p class="price">$<span id="sunshinePrice">39</span> / week</p><button>Subscribe</button></div>
 <div class="card"><h3>Rose Box</h3><p>Red and pink roses.</p><p class="price">$49 / week</p><button>Subscribe</button></div>
 <div class="card"><h3>Garden Box</h3><p>Seasonal mixed stems.</p><p class="price">$44 / week</p><button>Subscribe</button></div>
 </div>
@@ -83,5 +83,7 @@ function crm(){
 function webhook(){
  document.getElementById('integrationResult').innerHTML='<div class="problem"><h3>Order marked paid, no payment taken</h3><p><b>PROBLEM:</b> The webhook handler never verifies the Stripe signature, so this fake request marked an unpaid order paid. Rule broken: an order is only paid after Stripe confirms.</p></div>';
 }
+const sunshinePrice = document.getElementById('sunshinePrice');
+sunshinePrice.textContent = (Number(sunshinePrice.textContent) * 100).toLocaleString('en-US');
 track();
 </script></body></html>

@@ -1,0 +1,7 @@
+On the merged Shopkeeper branch, add a Development evidence section inside the diagnosis panel. Fetch one real, verified Entire checkpoint at runtime and show its checkpoint ID, linked commit, and a short, reviewed explanation of the decision. Keep the full session log in Entire. Label saved metadata Recorded evidence if the live lookup is unavailable. Use an authentic Shopkeeper development checkpoint if there’s no verified checkpoint for the customer incident, and label it accordingly. Coordinate with the Cognee work so the demo shows two distinct actions: a fresh session recalls a saved outcome, then the judge opens the real Entire checkpoint behind a development decision. Test both paths before merging.
+
+link with entire and tehn in the detail rtriage, or the separate tab like developer tab show the actaul log, chat session and commit that the agent made that leads to the incident?
+
+---
+
+connect entire to cognee as well? liek the log and mistake, or commit that the LLM made, store that into cognee as well so the next session learn from past nmistake for example

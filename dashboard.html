@@ -43,7 +43,7 @@
       border-bottom: 1px solid var(--line); backdrop-filter: blur(14px);
     }
     .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 59px; }
-    .wordmark { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 760; letter-spacing: -.055em; }
+    .wordmark { display: flex; align-items: center; gap: 9px; color: inherit; text-decoration: none; font-size: 17px; font-weight: 760; letter-spacing: -.055em; }
     .brand-mark {
       position: relative; width: 26px; height: 26px; border-radius: 7px; background: var(--pine);
     }
@@ -55,8 +55,9 @@
     .workspace {
       display: flex; align-items: center; gap: 8px; padding: 5px 9px;
       border: 1px solid var(--line); border-radius: 7px; background: #f8faf6;
-      font-size: .78rem;
+      color: inherit; text-decoration: none; font-size: .78rem;
     }
+    .workspace:hover { border-color: #86a88d; }
     .workspace-type { color: var(--muted); border-left: 1px solid var(--line); padding-left: 8px; }
 
     main.frame { padding-block: 25px 36px; scroll-margin-top: 68px; }
@@ -213,8 +214,8 @@
   <a class="skip-link" href="#main">Skip to incident desk</a>
   <header class="topbar">
     <div class="frame topbar-inner">
-      <span class="wordmark"><span class="brand-mark" aria-hidden="true"></span>Shopkeeper</span>
-      <div class="workspace"><strong>BloomBox</strong><span class="workspace-type">Sample workspace</span></div>
+      <a class="wordmark" href="/" aria-label="Shopkeeper home"><span class="brand-mark" aria-hidden="true"></span>Shopkeeper</a>
+      <a class="workspace" href="/storefront" aria-label="Open BloomBox demo store"><strong>BloomBox</strong><span class="workspace-type">Demo store</span></a>
     </div>
   </header>
 
@@ -230,7 +231,7 @@
             <h2 id="complaint-heading">Customer complaint</h2>
             <select id="sample-picker" class="button button-subtle sample-picker" aria-label="Use sample">
               <option value="">Use sample</option>
-              <option value="price">Wrong display price</option>
+              <option value="price">Past price mismatch</option>
               <option value="privacy">Order privacy</option>
               <option value="checkout">Checkout decline</option>
               <option value="crm">Missing contacts</option>
@@ -741,20 +742,25 @@
     }
 
     const sampleComplaints = {
-      price: "The Sunshine Box price on my BloomBox storefront looks 100× too high, but the checkout total is correct.",
+      price: "The Sunshine Box price on the BloomBox storefront was 100× too high, but the checkout total was correct.",
       privacy: "A customer says her order page showed someone else’s order and delivery address. What happened?",
       checkout: "Several customers say their cards were declined at checkout. What should we check?",
       crm: "Recent paying customers are missing from our delivery contact list. What should we check?",
       payment: "An order says it was paid, but our payment provider has no matching confirmation. What should we check?",
     };
-    samplePicker.addEventListener("change", () => {
-      const complaint = sampleComplaints[samplePicker.value];
-      if (!complaint) return;
-      ticket.value = complaint;
+    function applySample(key) {
+      if (!Object.hasOwn(sampleComplaints, key)) return false;
+      ticket.value = sampleComplaints[key];
       samplePicker.value = "";
       ticket.dispatchEvent(new Event("input"));
-      ticket.focus();
+      return true;
+    }
+
+    samplePicker.addEventListener("change", () => {
+      if (applySample(samplePicker.value)) ticket.focus();
     });
+    const linkedSample = new URLSearchParams(location.search).get("sample");
+    applySample(linkedSample);
 
     document.getElementById("diagnose-form").addEventListener("submit", (event) => {
       event.preventDefault();
@@ -786,7 +792,9 @@
 
     try {
       const saved = JSON.parse(sessionStorage.getItem(handoffStorageKey));
-      if (saved && renderDiagnosis(saved.diagnosis, saved.ticket)) {
+      const sampleMatchesHandoff = !Object.hasOwn(sampleComplaints, linkedSample)
+        || saved?.ticket === sampleComplaints[linkedSample];
+      if (saved && sampleMatchesHandoff && renderDiagnosis(saved.diagnosis, saved.ticket)) {
         ticket.value = saved.ticket;
         handoff = { id: saved.id, owner_token: saved.owner_token, helper: saved.helper };
         storeHandoff(handoff);

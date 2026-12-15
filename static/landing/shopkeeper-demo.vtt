@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.200
+Before the fix, BloomBox displayed $3,900 for Sunshine Box. It now displays $39.
+
+00:00:04.200 --> 00:00:08.200
+Shopkeeper traces the price discrepancy to a commit and an Entire checkpoint.
+
+00:00:08.200 --> 00:00:12.500
+The desk offers a developer handoff with a recommendation and a verification step.

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Investigate storefront issues and send your developer the evidence.">
+  <meta name="theme-color" content="#111811">
+  <title>Shopkeeper — Find what broke</title>
+  <link rel="stylesheet" href="/static/landing/landing.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/" aria-label="Shopkeeper home"><span class="mark" aria-hidden="true"></span>Shopkeeper</a>
+      <nav aria-label="Main navigation">
+        <a class="quiet-link" href="#demo">Watch the demo</a>
+        <a class="nav-button" href="/desk">Open incident desk <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Find what broke<br><span>in your store.</span></h1>
+        <p>Report an issue and send your developer the evidence.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="/desk">Open incident desk <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="/storefront#incidents">Try a demo incident <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <figure class="hero-scene">
+        <img src="/static/landing/shopkeeper-merchant.webp" width="1280" height="853" alt="A florist tying a ribbon around a bouquet box at a shop workbench" fetchpriority="high">
+        <figcaption class="incident-ticket">
+          <div class="ticket-heading"><span>BloomBox</span><span class="sample-label">Fixed incident</span></div>
+          <p>Sunshine Box price mismatch</p>
+          <dl>
+            <div><dt>Before</dt><dd class="display-price">$3,900</dd></div>
+            <div><dt>After</dt><dd>$39</dd></div>
+          </dl>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="demo wrap" id="demo" aria-labelledby="demo-title">
+      <div class="demo-copy">
+        <h2 id="demo-title">Price mismatch demo</h2>
+      </div>
+      <div class="video-frame">
+        <video controls playsinline preload="none" width="1280" height="800"
+               poster="/static/landing/shopkeeper-demo-poster.webp" aria-label="Silent Shopkeeper demo">
+          <source src="/static/landing/shopkeeper-demo.webm" type="video/webm">
+          <track kind="descriptions" src="/static/landing/shopkeeper-demo.vtt" srclang="en" label="English">
+          <p><a href="/desk">Open the incident desk to try the demo</a>.</p>
+        </video>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <a class="brand" href="/" aria-label="Shopkeeper home"><span class="mark" aria-hidden="true"></span>Shopkeeper</a>
+    <a class="text-link" href="/storefront">BloomBox demo store <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>

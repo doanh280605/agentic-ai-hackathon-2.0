@@ -1,46 +1,30 @@
 # Shopkeeper
-Agentic AI Hackathon 2.0, Dec 15, 2026. Track 1: Codebase Brain.
-Submission deadline: December 15, 2026, 4:30 PM PST.
 
-Your AI built the store. Shopkeeper remembers how it works.
+Shopkeeper helps small-business owners investigate problems in the software they rely on. It remembers how the business works, what rules it follows, and what happened last time.
 
-## Problem
-When something breaks in a vibe-coded SMB store, the owner cannot tell
-what broke, how bad it is, or what to do next, because neither she nor
-her AI remembers how the store was built, what rules it must follow, or
-what went wrong before.
+Built for Agentic AI Hackathon 2.0, Track 7 — Open Innovation. BloomBox is the fictional business used in the demo.
 
-## What it does
-Maya, a fictional flower shop owner, vibe-coded her store BloomBox.
-Shopkeeper remembers her codebase, business rules, and past incidents
-in Cognee. She pastes a customer complaint, Shopkeeper answers in plain
-English: what happened, how bad it is, evidence from memory, the exact
-fix, and how to verify it. Marking an incident resolved writes the
-outcome back into memory. Restarting the agent loses nothing.
+## Run locally
 
-## How memory is used
-Cognee datasets: codebase_map (including the sample_store code),
-business_rules, incident_history. Seeding uses cognee.remember,
-diagnosis uses cognee.recall at runtime, resolution writes back with
-remember. Entire checkpoints capture why each key decision was made.
+From the repository root, use Python 3.13, the version used for the demo.
 
-## Run it
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+cp -n .env.example .env
+.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp -n .env.example .env   # fill LLM_API_KEY and OPENAI_API_KEY locally
-uvicorn app:app --reload --port 8000
-```
-Open http://localhost:8000, click Seed memory, then Diagnose.
 
-## Repo layout
-- app.py: Shopkeeper agent and page (FastAPI, one file)
-- seed/: sample memory text, fictional data only
-- sample_store/: BloomBox, the fictional vibe-coded store Shopkeeper
-  watches. Flaws are intentional for the demo. Do not deploy it.
+Before starting Uvicorn, set `OPENAI_API_KEY` and `LLM_API_KEY` in the ignored `.env` using the team’s OpenAI key. Open [localhost:8000](http://127.0.0.1:8000), seed memory once, then diagnose the sample complaint. Use synthetic information only.
 
-## Rules
-Sample data only. Never commit .env or real API keys. Entire must be
-enabled in each checkout before coding-agent changes:
-`entire repo clone gh/doanh280605/agentic-ai-hackathon-2.0`, then
-`entire enable`, then `entire status`.
+## Memory flow
+
+- **Seed memory** loads the fictional store reference and codebase map, business rules, and incident history into the `codebase_map`, `business_rules`, and `incident_history` datasets.
+- **Diagnose complaint** retrieves graph context from Cognee and uses it to ground an OpenAI diagnosis. The dashboard displays the retrieved context alongside the answer.
+- **Mark resolved** indexes the owner’s reported outcome in the incident history. Start a fresh session with the same `.cognee_data` and `.cognee_system` folders to verify it was retained.
+
+`app.py` provides the FastAPI routes and serves `dashboard.html`. The `sample_store/` directory contains fictional reference files for ingestion. Run only the Shopkeeper server. The [demo runbook](docs/demo.md) covers restart, write-back, and the Entire checkpoint.
+
+## Entire
+
+Enable Entire for your coding agent before application development in each checkout. Confirm with `entire status`. Use `entire checkpoint list` and `entire checkpoint explain <id> --full` to review a decision and its transcript before sharing.

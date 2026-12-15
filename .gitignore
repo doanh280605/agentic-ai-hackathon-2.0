@@ -1,0 +1,29 @@
+# Secrets; keep only blank/example configuration in Git
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+# Node
+node_modules/
+.next/
+dist/
+out/
+# Local Cognee/database state (never commit runtime memory)
+.cognee_system/
+.cognee_data/
+cognee_system/
+cognee_data/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.DS_Store
+# Keep Entire's documented tracked configuration/checkpoints; inspect before pushing.

@@ -9,3 +9,7 @@ One screen recording per working version, in order.
 - `05-restart-resolve-writeback.mp4`: Agent restarted fresh, same memory-grounded answer, mark resolved writes back to incident_history, ask again. Sped up 8x.
 
 Recordings 04 and 05 use real seeded Cognee Cloud memory. Sample data only, BloomBox and Maya are fictional.
+- `06-real-cognee-diagnose-realtime.mp4`: Real Cognee diagnose, real time, about 6 second recall.
+- `07-cognee-entire-proof-strip.mp4`: Cognee datasets and Entire checkpoint proof strip.
+- `08-merged-dashboard-real-cognee.mp4`: Teammate dashboard merged, real Cognee diagnose.
+- `09-entire-to-cognee-sync-dryrun.mp4`: Entire to Cognee bridge dry run. Not part of final pitch.

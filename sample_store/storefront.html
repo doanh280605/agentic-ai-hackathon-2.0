@@ -75,15 +75,16 @@
     .product-action { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px 9px; }
     .price { font-size: .95rem; font-weight: 700; color: var(--wine-dark); }
     .unit { color: var(--muted); font-weight: 500; font-size: .77rem; white-space: nowrap; }
-
-    .incidents { padding-bottom: 52px; scroll-margin-top: 18px; }
-    .incident-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
-    .incident-list a {
-      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 11px;
-      background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
-      text-decoration: none; font-size: .85rem; font-weight: 650;
-    }
-    .incident-list a:hover { color: var(--wine); border-color: var(--wine); }
+    .store-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .store-tool { padding: 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+    .store-tool h3 { font: 700 1.28rem/1.2 var(--serif); }
+    .store-tool p { margin-block: 6px 10px; font-size: .88rem; color: var(--muted); }
+    .store-tool .button { margin-bottom: 7px; }
+    .store-tool a { color: var(--wine-dark); font-size: .85rem; }
+    .order-lookup { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 10px; }
+    .order-lookup label { width: 100%; font-size: .87rem; font-weight: 650; }
+    .order-lookup input { width: 9rem; max-width: 100%; min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+    .store-tool summary { cursor: pointer; font-size: .85rem; font-weight: 650; }
 
     footer { background: var(--paper); border-top: 1px solid var(--line); }
     footer .frame { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 15px; min-height: 62px; padding-block: 12px; }
@@ -101,6 +102,18 @@
     .preview-total { margin: 17px 0 13px; padding-block: 12px; border-block: 1px solid var(--line); }
     .preview-total p { font-size: .87rem; color: var(--muted); }
     .preview-note { margin-top: 10px; font-size: .78rem; color: var(--muted); }
+    .checkout-form { display: grid; gap: 10px; }
+    .checkout-form label { font-size: .87rem; font-weight: 650; }
+    .checkout-form input {
+      width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line);
+      border-radius: 6px; background: var(--cream); color: var(--ink); font: inherit;
+    }
+    .checkout-form input[aria-invalid="true"] { border-color: var(--wine); }
+    .checkout-form .button { justify-self: start; }
+    .checkout-status { font-size: .87rem; }
+    .checkout-status:empty { display: none; }
+    .checkout-status[data-result="declined"] { color: var(--wine-dark); }
+    .checkout-report { font-size: .85rem; color: var(--wine-dark); }
 
     @media (max-width: 780px) {
       .frame { width: calc(100% - 32px); }
@@ -118,9 +131,9 @@
       .feature-photo { height: auto; }
       .collection-header { align-items: start; flex-direction: column; padding-block: 15px; }
       .catalog { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .store-tools { grid-template-columns: minmax(0, 1fr); }
       .product-copy { padding: 13px; }
       .collection { padding-bottom: 35px; }
-      .incident-list { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 420px) {
       .masthead .frame, nav { gap: 8px; }
@@ -138,7 +151,7 @@
       <a class="wordmark" href="/storefront" aria-label="BloomBox storefront">Bloom<span>Box</span></a>
       <nav aria-label="Storefront">
         <a href="#collection">Bouquets</a>
-        <a href="#incidents">Demo incidents</a>
+        <a href="#store-tools">Store tools</a>
         <a href="/desk">Desk</a>
       </nav>
     </div>
@@ -166,7 +179,7 @@
             <div><h3>Sunshine Box</h3><p>Sunflowers and daisies.</p></div>
             <div class="product-action">
               <p class="price">$<span id="sunshinePrice">39</span> <span class="unit">/ week</span></p>
-              <button class="button secondary" type="button" data-preview="sunshine" aria-label="Preview Sunshine Box">Preview box</button>
+              <button class="button secondary" type="button" data-preview="sunshine" aria-label="Buy Sunshine Box">Buy box</button>
             </div>
           </div>
         </article>
@@ -176,7 +189,7 @@
             <div><h3>Rose Box</h3><p>Pink and red roses.</p></div>
             <div class="product-action">
               <p class="price">$49 <span class="unit">/ week</span></p>
-              <button class="button secondary" type="button" data-preview="rose" aria-label="Preview Rose Box">Preview box</button>
+              <button class="button secondary" type="button" data-preview="rose" aria-label="Buy Rose Box">Buy box</button>
             </div>
           </div>
         </article>
@@ -186,21 +199,60 @@
             <div><h3>Garden Box</h3><p>Mixed seasonal flowers.</p></div>
             <div class="product-action">
               <p class="price">$44 <span class="unit">/ week</span></p>
-              <button class="button secondary" type="button" data-preview="garden" aria-label="Preview Garden Box">Preview box</button>
+              <button class="button secondary" type="button" data-preview="garden" aria-label="Buy Garden Box">Buy box</button>
             </div>
           </div>
         </article>
       </div>
     </section>
-    <section class="incidents" id="incidents" aria-labelledby="incidents-heading">
-      <div class="collection-header"><h2 id="incidents-heading">Demo incidents</h2></div>
-      <ul class="incident-list">
-        <li><a href="/desk?sample=price">Past price mismatch <span aria-hidden="true">↗</span></a></li>
-        <li><a href="/desk?sample=checkout">Checkout decline <span aria-hidden="true">↗</span></a></li>
-        <li><a href="/desk?sample=payment">Unconfirmed payment <span aria-hidden="true">↗</span></a></li>
-        <li><a href="/desk?sample=privacy">Order privacy <span aria-hidden="true">↗</span></a></li>
-        <li><a href="/desk?sample=crm">Missing contacts <span aria-hidden="true">↗</span></a></li>
-      </ul>
+    <section class="collection" id="store-tools" aria-labelledby="incidents">
+      <div class="collection-header">
+        <h2 id="incidents">Demo incidents</h2>
+        <p>Try BloomBox’s sample orders and integrations.</p>
+      </div>
+      <div class="store-tools">
+        <article class="store-tool">
+          <h3>Track your order</h3>
+          <form class="order-lookup" id="order-lookup">
+            <label for="order-number">Order number</label>
+            <input id="order-number" value="1001" inputmode="numeric" maxlength="12" required>
+            <button class="button secondary" type="submit">Track order</button>
+          </form>
+          <p id="order-result" role="status" hidden></p>
+          <details>
+            <summary>Review the order privacy report</summary>
+            <p>A shopper reported seeing order details that were not theirs. BloomBox flagged the report for review.</p>
+            <a href="/desk?sample=privacy">Open order privacy complaint</a>
+          </details>
+        </article>
+        <article class="store-tool">
+          <h3>Delivery contacts</h3>
+          <p>Check whether recent subscribers made it into the delivery list.</p>
+          <button class="button secondary" type="button" data-show-result="crm-result" aria-controls="crm-result">Run sample CRM sync</button>
+          <div id="crm-result" role="status" hidden>
+            <p>Sync completed. Zero new contacts were added, and the new subscriber is still missing from the delivery list.</p>
+            <a href="/desk?sample=crm">Open missing contacts complaint</a>
+          </div>
+        </article>
+        <article class="store-tool">
+          <h3>Payment confirmation</h3>
+          <p>Compare the store’s payment status with the provider’s confirmation.</p>
+          <button class="button secondary" type="button" data-show-result="payment-result" aria-controls="payment-result">Check sample payment</button>
+          <div id="payment-result" role="status" hidden>
+            <p>The store marked the order paid. The provider has no matching confirmation. This order needs review.</p>
+            <a href="/desk?sample=payment">Open unconfirmed payment complaint</a>
+          </div>
+        </article>
+        <article class="store-tool">
+          <h3>Sunshine Box price</h3>
+          <p>Replay the original price report. The checkout total stays at $39.</p>
+          <button class="button secondary" id="replay-price" type="button" aria-pressed="false">Show reported price</button>
+          <div id="price-result" role="status" hidden>
+            <p>The Sunshine Box card is now showing the reported $3,900 price. Checkout still shows $39.</p>
+            <a href="/desk?sample=price">Open price mismatch complaint</a>
+          </div>
+        </article>
+      </div>
     </section>
   </main>
 
@@ -220,8 +272,14 @@
       <p>Weekly checkout total</p>
       <strong id="preview-price">$39</strong>
     </div>
-    <button class="button" id="preview-pay" type="button" disabled>Pay $39</button>
-    <p class="preview-note">Demo checkout</p>
+    <form id="checkout-form" class="checkout-form">
+      <label for="billing-zip">Billing ZIP</label>
+      <input id="billing-zip" inputmode="numeric" autocomplete="off" maxlength="5" aria-describedby="checkout-status">
+      <button class="button" id="preview-pay" type="submit">Pay $39</button>
+      <p id="checkout-status" class="checkout-status" role="status"></p>
+      <a id="checkout-report" class="checkout-report" href="/desk?sample=checkout" hidden>Open checkout complaint in Shopkeeper</a>
+    </form>
+    <p class="preview-note">Demo checkout. No real payment is processed.</p>
   </dialog>
 
   <script>
@@ -234,6 +292,17 @@
     const previewName = document.getElementById("preview-name");
     const price = document.getElementById("preview-price");
     const pay = document.getElementById("preview-pay");
+    const checkoutForm = document.getElementById("checkout-form");
+    const zip = document.getElementById("billing-zip");
+    const status = document.getElementById("checkout-status");
+    const report = document.getElementById("checkout-report");
+
+    function resetCheckoutStatus() {
+      zip.removeAttribute("aria-invalid");
+      status.textContent = "";
+      status.removeAttribute("data-result");
+      report.hidden = true;
+    }
 
     document.querySelectorAll("[data-preview]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -241,8 +310,49 @@
         previewName.textContent = box.name;
         price.textContent = "$" + box.weeklyPrice;
         pay.textContent = "Pay $" + box.weeklyPrice;
+        checkoutForm.reset();
+        resetCheckoutStatus();
         preview.showModal();
       });
+    });
+
+    checkoutForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const billingZip = zip.value.trim();
+      const approved = /^\d{5}$/.test(billingZip);
+      zip.setAttribute("aria-invalid", String(!approved));
+      report.hidden = approved;
+      status.dataset.result = approved ? "approved" : "declined";
+      status.textContent = approved ? "Demo payment approved." : billingZip
+        ? "Payment declined. Enter a five-digit billing ZIP and try again."
+        : "Payment declined. The billing ZIP was missing. Enter it and try again.";
+    });
+
+    zip.addEventListener("input", resetCheckoutStatus);
+
+    const orderResult = document.getElementById("order-result");
+    document.getElementById("order-lookup").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const ownOrder = document.getElementById("order-number").value.trim() === "1001";
+      orderResult.textContent = ownOrder
+        ? "Order 1001 · Sunshine Box · Out for delivery."
+        : "Order unavailable. Check the number for your own order.";
+      orderResult.hidden = false;
+    });
+
+    document.querySelectorAll("[data-show-result]").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.getElementById(button.dataset.showResult).hidden = false;
+      });
+    });
+
+    const replayPrice = document.getElementById("replay-price");
+    replayPrice.addEventListener("click", () => {
+      const showingReport = replayPrice.getAttribute("aria-pressed") !== "true";
+      replayPrice.setAttribute("aria-pressed", String(showingReport));
+      replayPrice.textContent = showingReport ? "Show corrected price" : "Show reported price";
+      document.getElementById("sunshinePrice").textContent = showingReport ? "3,900" : "39";
+      document.getElementById("price-result").hidden = !showingReport;
     });
 
   </script>

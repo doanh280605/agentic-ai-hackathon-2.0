@@ -759,7 +759,8 @@
     samplePicker.addEventListener("change", () => {
       if (applySample(samplePicker.value)) ticket.focus();
     });
-    applySample(new URLSearchParams(location.search).get("sample"));
+    const linkedSample = new URLSearchParams(location.search).get("sample");
+    applySample(linkedSample);
 
     document.getElementById("diagnose-form").addEventListener("submit", (event) => {
       event.preventDefault();
@@ -791,7 +792,9 @@
 
     try {
       const saved = JSON.parse(sessionStorage.getItem(handoffStorageKey));
-      if (saved && renderDiagnosis(saved.diagnosis, saved.ticket)) {
+      const sampleMatchesHandoff = !Object.hasOwn(sampleComplaints, linkedSample)
+        || saved?.ticket === sampleComplaints[linkedSample];
+      if (saved && sampleMatchesHandoff && renderDiagnosis(saved.diagnosis, saved.ticket)) {
         ticket.value = saved.ticket;
         handoff = { id: saved.id, owner_token: saved.owner_token, helper: saved.helper };
         storeHandoff(handoff);

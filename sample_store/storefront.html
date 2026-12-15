@@ -1,89 +1,230 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>BloomBox - Fresh flowers, weekly</title>
-<style>
-body{font-family:system-ui;margin:0;background:#fff8f3;color:#2b2118}
-header{background:#7a4a2b;color:#fff;padding:18px 32px;display:flex;justify-content:space-between;align-items:center}
-h1{margin:0;font-size:30px}.tag{opacity:.85}
-main{max-width:980px;margin:28px auto;padding:0 20px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{background:#fff;border:1px solid #ead9c8;border-radius:14px;padding:18px}
-.price{font-weight:700;color:#7a4a2b}
-button{background:#7a4a2b;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:15px;cursor:pointer;margin:6px 6px 6px 0}
-input{padding:10px;border:1px solid #ccc;border-radius:8px;font-size:15px}
-.problem{background:#fdecec;border:1px solid #e5a3a3;border-radius:14px;padding:18px;margin-top:18px}
-.ok{background:#eef7ee;border:1px solid #a9cfa9;border-radius:14px;padding:18px;margin-top:18px}
-small{color:#776}.banner{background:#fff3cd;padding:10px 32px;font-size:14px}
-</style></head><body>
-<div class="banner">Fictional sample store built by Maya, a first-time coder. Intentionally flawed for the Shopkeeper demo. Do not deploy.</div>
-<header><div><h1>BloomBox</h1><div class="tag">Fresh flowers, weekly. Vibe-coded by Maya in three weekends.</div></div>
-<div>Logged in as <b>Customer A</b> (alice@example.com)</div></header>
-<main>
-<h2>This week's boxes</h2>
-<div class="grid">
-<div class="card"><h3>Sunshine Box</h3><p>Sunflowers and daisies.</p><p class="price">$<span id="sunshinePrice">39</span> / week</p><button>Subscribe</button></div>
-<div class="card"><h3>Rose Box</h3><p>Red and pink roses.</p><p class="price">$49 / week</p><button>Subscribe</button></div>
-<div class="card"><h3>Garden Box</h3><p>Seasonal mixed stems.</p><p class="price">$44 / week</p><button>Subscribe</button></div>
-</div>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="BloomBox is a sample florist storefront with an illustrated weekly bouquet collection.">
+  <title>BloomBox | Weekly flowers</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --cream: #faf5ec;
+      --paper: #fffaf4;
+      --ink: #30271f;
+      --muted: #605348;
+      --wine: #802f41;
+      --wine-dark: #612231;
+      --line: #dbccbe;
+      --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
 
-<h2>Track your order</h2>
-<div class="card">
-<p>Your order link: <code>bloombox.example/orders/<span id="oid">1001</span></code></p>
-<input id="orderId" value="1001"> <button onclick="track()">Track order</button>
-<div id="result"></div>
-</div>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--cream); font: 1rem/1.5 var(--sans); }
+    h1, h2, h3, p { margin: 0; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--wine); outline-offset: 4px; }
+    .frame { width: min(calc(100% - 48px), 1210px); margin-inline: auto; }
+    .skip {
+      position: fixed; z-index: 3; top: 8px; left: 8px; transform: translateY(-160%);
+      padding: 8px 12px; border-radius: 6px; background: var(--paper); color: var(--wine-dark);
+    }
+    .skip:focus { transform: translateY(0); }
 
-<h2>Try checkout</h2>
-<div class="card">
-<p>Sunshine Box, $39/week. Card ending 4242, Chase. Billing ZIP is below the fold on mobile and optional since the Dec 8 redesign.</p>
-<input id="zip" placeholder="Billing ZIP (optional)"> <button onclick="checkout()">Pay $39</button>
-<div id="checkoutResult"></div>
-</div>
+    .masthead { border-bottom: 1px solid var(--line); background: var(--paper); }
+    .masthead .frame { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 66px; }
+    .wordmark { font: 700 1.7rem/.95 var(--serif); letter-spacing: -.08em; text-decoration: none; }
+    .wordmark span { color: var(--wine); }
+    nav { display: flex; align-items: center; gap: clamp(12px, 3vw, 27px); }
+    nav a { display: flex; align-items: center; min-height: 44px; text-decoration: none; font-size: .84rem; font-weight: 650; }
+    nav a:hover, footer a:hover { color: var(--wine); text-decoration: underline; text-underline-offset: 4px; }
 
-<h2>Behind the scenes, integrations</h2>
-<div class="card">
-<button onclick="crm()">Run CRM sync</button>
-<button onclick="webhook()">Send fake Stripe webhook</button>
-<div id="integrationResult"></div>
-</div>
+    .hero { display: grid; grid-template-columns: minmax(0, .81fr) minmax(0, 1fr); align-items: center; gap: clamp(22px, 5.2vw, 72px); padding-block: 28px 62px; }
+    .hero-copy { padding-block: 20px; }
+    h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.067em; line-height: 1.02; text-wrap: balance; }
+    h1 { font-size: clamp(3.45rem, 6.85vw, 7.25rem); }
+    h1 em { display: block; color: var(--wine); font-weight: 400; }
+    .hero p { max-width: 33ch; margin-block: 19px 25px; color: var(--muted); }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+      padding: 9px 15px; border: 1px solid transparent; border-radius: 6px;
+      background: var(--wine); color: white; cursor: pointer; text-decoration: none;
+      font-size: .84rem; font-weight: 670; line-height: 1.2;
+      transition: background-color .16s, border-color .16s;
+    }
+    .button:hover { background: var(--wine-dark); }
+    .button.secondary { border-color: var(--line); background: var(--paper); color: var(--wine-dark); }
+    .button.secondary:hover { border-color: var(--wine); background: #f8eae8; }
+    .button:disabled { color: var(--muted); border-color: var(--line); background: #eee5da; cursor: default; }
+    .feature-photo { margin: 0; aspect-ratio: 4 / 3; background: #e7ccaa; border-radius: 6px 52px 6px 6px; overflow: hidden; }
+    .feature-photo img { object-position: center 52%; }
 
-<h2>Problems happening right now</h2>
-<div id="problems"></div>
-</main>
-<script>
-const orders={
- "1001":{owner:"Customer A (you)",item:"Sunshine Box",address:"12 Rose Lane, San Jose",status:"Out for delivery"},
- "1002":{owner:"Customer B",item:"Rose Box",address:"88 Secret Street, Palo Alto",status:"Delivered"}};
-function track(){
- const id=document.getElementById('orderId').value.trim();
- document.getElementById('oid').textContent=id;
- const o=orders[id], r=document.getElementById('result');
- if(!o){r.innerHTML='<p>No such order.</p>';return;}
- const mine=id==="1001";
- r.innerHTML=`<div class="${mine?'ok':'problem'}"><h3>Order ${id}: ${o.item}</h3>
- <p>Owner: ${o.owner}<br>Delivery address: <b>${o.address}</b><br>Status: ${o.status}</p>
- ${mine?'<p>This is your order. All good.</p>':'<p><b>PROBLEM:</b> You are Customer A, but changing the number in the link showed you Customer B\'s order and home address. The orders API never checks who owns the order. This is INC-1090, flagged Nov 5, never fixed.</p>'}
- </div>`;
-}
-function showProblems(){
- document.getElementById('problems').innerHTML=`
- <div class="problem"><h3>1. Customer data exposure (today's ticket)</h3><p>Orders API returns any order by ID, no owner check. Rule broken: a customer must only ever see their own orders.</p></div>
- <div class="problem"><h3>2. Checkout dropped billing ZIP (INC-1042, Oct 21)</h3><p>Dec 8 redesign hid billing ZIP on mobile. Chase cards failed address verification, auth rate fell, about $11,400 in orders at risk.</p></div>
- <div class="problem"><h3>3. CRM sync silently broken (INC-1103, Nov 26)</h3><p>CRM renamed customer_email to email. Sync still sends the old field, so new paying customers never appear in the CRM.</p></div>
- <div class="problem"><h3>4. Stripe webhook trusts anyone</h3><p>Webhook handler marks orders paid without verifying the Stripe signature. A fake request could mark an unpaid order paid.</p></div>`;
-}
-function checkout(){
- const zip=document.getElementById('zip').value.trim();
- document.getElementById('checkoutResult').innerHTML = zip
-  ? '<div class="ok"><h3>Payment approved</h3><p>Billing ZIP sent, Chase address verification passed.</p></div>'
-  : '<div class="problem"><h3>Payment declined</h3><p><b>PROBLEM:</b> No billing ZIP was sent, so Chase address verification failed. This is INC-1042: the Dec 8 redesign hid the ZIP field, auth rate fell, about $11,400 in orders at risk. Maya only sees "declined", not why.</p></div>';
-}
-function crm(){
- document.getElementById('integrationResult').innerHTML='<div class="problem"><h3>CRM sync ran, nobody arrived</h3><p><b>PROBLEM:</b> Sync sent field <code>customer_email</code>, but the CRM renamed it to <code>email</code> on Nov 24. New paying customers never appear in the CRM, so delivery updates stop. INC-1103, silent since Nov 26.</p></div>';
-}
-function webhook(){
- document.getElementById('integrationResult').innerHTML='<div class="problem"><h3>Order marked paid, no payment taken</h3><p><b>PROBLEM:</b> The webhook handler never verifies the Stripe signature, so this fake request marked an unpaid order paid. Rule broken: an order is only paid after Stripe confirms.</p></div>';
-}
-const sunshinePrice = document.getElementById('sunshinePrice');
+    .collection { padding-block: 0 60px; scroll-margin-top: 24px; }
+    .collection-header { display: flex; align-items: end; justify-content: space-between; gap: 10px 22px; border-top: 1px solid var(--line); padding-block: 21px 20px; }
+    h2 { font-size: clamp(2.3rem, 4.3vw, 4rem); }
+    .collection-header p { color: var(--muted); font-size: .88rem; }
+    .catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .product { min-width: 0; display: grid; grid-template-rows: auto 1fr; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+    .product img { aspect-ratio: 5 / 4; height: auto; background: #ead4c4; }
+    .product-copy { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .product h3 { font: 700 1.28rem/1.1 var(--serif); letter-spacing: -.035em; }
+    .product-copy > div > p { margin-top: 5px; color: var(--muted); font-size: .88rem; }
+    .product-action { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px 9px; }
+    .price { font-size: .95rem; font-weight: 700; color: var(--wine-dark); }
+    .unit { color: var(--muted); font-weight: 500; font-size: .77rem; white-space: nowrap; }
+
+    footer { background: var(--paper); border-top: 1px solid var(--line); }
+    footer .frame { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 15px; min-height: 62px; padding-block: 12px; }
+    footer p { color: var(--muted); font-size: .85rem; }
+    footer a { font-size: .85rem; font-weight: 650; text-decoration: none; }
+
+    dialog {
+      width: min(calc(100% - 24px), 465px); max-height: calc(100dvh - 24px);
+      border: 1px solid var(--line); border-radius: 11px; padding: 20px; background: var(--paper); color: var(--ink);
+      box-shadow: 0 20px 72px #30271f3b;
+    }
+    dialog::backdrop { background: #30271f74; backdrop-filter: blur(3px); }
+    .preview-header, .preview-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .preview-header h2 { font-size: clamp(1.8rem, 7vw, 2.6rem); }
+    .preview-total { margin: 17px 0 13px; padding-block: 12px; border-block: 1px solid var(--line); }
+    .preview-total p { font-size: .87rem; color: var(--muted); }
+    .preview-note { margin-top: 10px; font-size: .78rem; color: var(--muted); }
+
+    @media (max-width: 780px) {
+      .frame { width: calc(100% - 32px); }
+      .hero { gap: 16px; padding-bottom: 38px; }
+      .feature-photo { height: 92%; border-top-right-radius: 34px; }
+      .product-copy { padding: 11px; }
+      .catalog { gap: 10px; }
+    }
+    @media (max-width: 620px) {
+      .masthead .frame { min-height: 57px; }
+      .hero { grid-template-columns: 1fr; padding-block: 13px 38px; }
+      .hero-copy { padding: 12px 0 0; }
+      h1 { font-size: clamp(3.25rem, 12vw, 5.45rem); }
+      .hero p { margin-block: 12px 16px; }
+      .feature-photo { height: auto; }
+      .collection-header { align-items: start; flex-direction: column; padding-block: 15px; }
+      .catalog { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .product-copy { padding: 13px; }
+      .collection { padding-bottom: 35px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to storefront</a>
+  <header class="masthead">
+    <div class="frame">
+      <a class="wordmark" href="/storefront" aria-label="BloomBox storefront">Bloom<span>Box</span></a>
+      <nav aria-label="Storefront">
+        <a href="#collection">Bouquets</a>
+        <a href="/desk">Shopkeeper desk</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="frame">
+    <section class="hero" aria-labelledby="storefront-heading">
+      <div class="hero-copy">
+        <h1 id="storefront-heading">Flowers for <em>the everyday.</em></h1>
+        <p>Seasonal bouquets, arranged by hand and delivered weekly.</p>
+        <a class="button" href="#collection">Browse bouquets <span aria-hidden="true">↘</span></a>
+      </div>
+      <figure class="feature-photo">
+        <img src="/static/storefront/bloombox-hero.webp" width="1080" height="810" alt="A hand-wrapped bouquet of sunflowers, daisies, and coral flowers" fetchpriority="high">
+      </figure>
+    </section>
+
+    <section class="collection" id="collection" aria-labelledby="collection-heading">
+      <div class="collection-header">
+        <h2 id="collection-heading">This week’s bouquets</h2>
+        <p>Weekly subscriptions</p>
+      </div>
+      <div class="catalog">
+        <article class="product">
+          <img src="/static/storefront/sunshine.webp" width="600" height="480" alt="Sunflowers and white daisies in the Sunshine Box" loading="lazy">
+          <div class="product-copy">
+            <div><h3>Sunshine Box</h3><p>Bright sunflowers and white daisies.</p></div>
+            <div class="product-action">
+              <p class="price">$<span id="sunshinePrice">39</span> <span class="unit">/ week</span></p>
+              <button class="button secondary" type="button" data-preview="sunshine" aria-label="Preview Sunshine Box">Preview box</button>
+            </div>
+          </div>
+        </article>
+        <article class="product">
+          <img src="/static/storefront/rose.webp" width="600" height="480" alt="Dusty pink and red roses in the Rose Box" loading="lazy">
+          <div class="product-copy">
+            <div><h3>Rose Box</h3><p>Dusky pink roses with deep red stems.</p></div>
+            <div class="product-action">
+              <p class="price">$49 <span class="unit">/ week</span></p>
+              <button class="button secondary" type="button" data-preview="rose" aria-label="Preview Rose Box">Preview box</button>
+            </div>
+          </div>
+        </article>
+        <article class="product">
+          <img src="/static/storefront/garden.webp" width="600" height="480" alt="Airy meadow flowers and greenery in the Garden Box" loading="lazy">
+          <div class="product-copy">
+            <div><h3>Garden Box</h3><p>Seasonal mixed stems and greenery.</p></div>
+            <div class="product-action">
+              <p class="price">$44 <span class="unit">/ week</span></p>
+              <button class="button secondary" type="button" data-preview="garden" aria-label="Preview Garden Box">Preview box</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="frame">
+      <p>BloomBox is a fictional store for the Shopkeeper demo.</p>
+      <a href="/desk">Open incident desk</a>
+    </div>
+  </footer>
+
+  <dialog id="checkout-preview" aria-labelledby="preview-name">
+    <div class="preview-header">
+      <h2 id="preview-name">Sunshine Box</h2>
+      <form method="dialog"><button class="button secondary" type="submit" autofocus>Close</button></form>
+    </div>
+    <div class="preview-total">
+      <p>Weekly checkout total</p>
+      <strong id="preview-price">$39</strong>
+    </div>
+    <button class="button" id="preview-pay" type="button" disabled>Pay $39</button>
+    <p class="preview-note">Checkout preview. Payments are disabled.</p>
+  </dialog>
+
+  <script>
+    const checkout = {
+      sunshine: { name: "Sunshine Box", weeklyPrice: 39 },
+      rose: { name: "Rose Box", weeklyPrice: 49 },
+      garden: { name: "Garden Box", weeklyPrice: 44 }
+    };
+    const preview = document.getElementById("checkout-preview");
+    const previewName = document.getElementById("preview-name");
+    const price = document.getElementById("preview-price");
+    const pay = document.getElementById("preview-pay");
+
+    document.querySelectorAll("[data-preview]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const box = checkout[button.dataset.preview];
+        previewName.textContent = box.name;
+        price.textContent = "$" + box.weeklyPrice;
+        pay.textContent = "Pay $" + box.weeklyPrice;
+        preview.showModal();
+      });
+    });
+
+    const sunshinePrice = document.getElementById("sunshinePrice");
 sunshinePrice.textContent = (Number(sunshinePrice.textContent) * 100).toLocaleString('en-US');
-track();
-</script></body></html>
+  </script>
+</body>
+</html>

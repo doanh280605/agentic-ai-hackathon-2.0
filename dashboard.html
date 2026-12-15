@@ -43,7 +43,7 @@
       border-bottom: 1px solid var(--line); backdrop-filter: blur(14px);
     }
     .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 59px; }
-    .wordmark { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 760; letter-spacing: -.055em; }
+    .wordmark { display: flex; align-items: center; gap: 9px; color: inherit; text-decoration: none; font-size: 17px; font-weight: 760; letter-spacing: -.055em; }
     .brand-mark {
       position: relative; width: 26px; height: 26px; border-radius: 7px; background: var(--pine);
     }
@@ -55,8 +55,9 @@
     .workspace {
       display: flex; align-items: center; gap: 8px; padding: 5px 9px;
       border: 1px solid var(--line); border-radius: 7px; background: #f8faf6;
-      font-size: .78rem;
+      color: inherit; text-decoration: none; font-size: .78rem;
     }
+    .workspace:hover { border-color: #86a88d; }
     .workspace-type { color: var(--muted); border-left: 1px solid var(--line); padding-left: 8px; }
 
     main.frame { padding-block: 25px 36px; scroll-margin-top: 68px; }
@@ -213,8 +214,8 @@
   <a class="skip-link" href="#main">Skip to incident desk</a>
   <header class="topbar">
     <div class="frame topbar-inner">
-      <span class="wordmark"><span class="brand-mark" aria-hidden="true"></span>Shopkeeper</span>
-      <div class="workspace"><strong>BloomBox</strong><span class="workspace-type">Sample workspace</span></div>
+      <a class="wordmark" href="/" aria-label="Shopkeeper home"><span class="brand-mark" aria-hidden="true"></span>Shopkeeper</a>
+      <a class="workspace" href="/storefront" aria-label="Open BloomBox demo store"><strong>BloomBox</strong><span class="workspace-type">Demo store</span></a>
     </div>
   </header>
 

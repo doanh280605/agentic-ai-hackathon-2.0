@@ -15,7 +15,7 @@ cp -n .env.example .env
 .venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-Before starting Uvicorn, set `OPENAI_API_KEY` and `LLM_API_KEY` in the ignored `.env` using the team’s OpenAI key. Open [localhost:8000](http://127.0.0.1:8000), click **Load sample memory** once, choose **Order privacy** under **Use sample**, then click **Diagnose complaint**. Use synthetic information only.
+Before starting Uvicorn, set `OPENAI_API_KEY` and `LLM_API_KEY` in the ignored `.env` using the team’s OpenAI key. Open the [Shopkeeper landing page](http://127.0.0.1:8000/), the [incident desk](http://127.0.0.1:8000/desk), or the [BloomBox demo store](http://127.0.0.1:8000/storefront). In the desk, click **Load sample memory** once, choose **Order privacy** under **Use sample**, then click **Diagnose complaint**. Use synthetic information only.
 
 For Cognee Cloud, set both `COGNEE_SERVICE_URL` and `COGNEE_API_KEY` in `.env`. The dashboard can show a memory-only result if OpenAI formatting is unavailable.
 

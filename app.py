@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
 from openai import APIError, AsyncOpenAI
 from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError, model_validator
 
@@ -30,6 +31,7 @@ import cognee
 from cognee import SearchType
 
 app = FastAPI(title="Shopkeeper")
+app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 openai_key = os.getenv("OPENAI_API_KEY")
 client = AsyncOpenAI(api_key=openai_key, timeout=30, max_retries=1) if openai_key else None
 cloud_url = os.getenv("COGNEE_SERVICE_URL")
@@ -473,7 +475,17 @@ async def record_development_lesson(body: DevelopmentLesson, request: Request):
 
 @app.get("/", response_class=FileResponse)
 def home():
+    return FileResponse(ROOT / "landing.html", media_type="text/html")
+
+
+@app.get("/desk", response_class=FileResponse)
+def desk():
     return FileResponse(ROOT / "dashboard.html", media_type="text/html")
+
+
+@app.get("/storefront", response_class=FileResponse)
+def storefront():
+    return FileResponse(ROOT / "sample_store" / "storefront.html", media_type="text/html")
 
 
 @app.get("/development-evidence")

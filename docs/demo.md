@@ -2,7 +2,7 @@
 
 ## Setup
 
-Use a local Shopkeeper server at port 8000 with the OpenAI key loaded from ignored `.env`. Use synthetic data and a clean, dedicated pair of Cognee storage directories for the first take. Reuse that same pair for each restart. Keep the recorded browser viewport on Shopkeeper and any reviewed checkpoint page.
+Use a local Shopkeeper server at port 8000 with the OpenAI key loaded from ignored `.env`. Start on the landing page at `/`, then open the incident desk at `/desk`. Use synthetic data and a clean, dedicated pair of Cognee storage directories for the first take. Reuse that same pair for each restart. Keep the recorded browser viewport on Shopkeeper and any reviewed checkpoint page.
 
 ## Live sequence
 

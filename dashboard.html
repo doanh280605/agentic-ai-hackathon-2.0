@@ -384,7 +384,7 @@
       });
       if (!response.ok) {
         const message = action === "diagnose" && response.status === 503
-          ? "No matching evidence. Load sample memory and try again."
+          ? (await response.json().catch(() => ({}))).detail || actions[action].error
           : actions[action].error;
         return { error: message };
       }
@@ -450,15 +450,18 @@
       }
     }
 
-    async function loadDevelopmentEvidence() {
+    async function loadDevelopmentEvidence(incidentEvidence) {
       const status = document.getElementById("development-status");
       const decision = document.getElementById("development-decision");
       const links = document.getElementById("development-links");
       status.textContent = "Checking Entire…";
       try {
-        const response = await fetch("/development-evidence", { cache: "no-store" });
-        if (!response.ok) throw new Error("Evidence unavailable");
-        const evidence = await response.json();
+        let evidence = incidentEvidence;
+        if (!evidence) {
+          const response = await fetch("/development-evidence", { cache: "no-store" });
+          if (!response.ok) throw new Error("Evidence unavailable");
+          evidence = await response.json();
+        }
         status.textContent = `${evidence.status === "live" ? "Verified in Entire" : "Recorded evidence"} · ${evidence.scope}`;
         decision.textContent = evidence.explanation;
         document.getElementById("development-checkpoint").textContent = evidence.checkpoint_id;
@@ -498,7 +501,7 @@
       emptyResult.hidden = true;
       result.hidden = false;
       expandButton.hidden = false;
-      loadDevelopmentEvidence();
+      loadDevelopmentEvidence(data.development_evidence);
       return true;
     }
 

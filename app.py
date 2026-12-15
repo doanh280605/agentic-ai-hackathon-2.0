@@ -14,7 +14,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from openai import APIError, AsyncOpenAI
 from pydantic import BaseModel, StringConstraints, ValidationError
-from development_evidence import development_evidence
+from development_evidence import development_evidence, is_price_regression
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
@@ -96,13 +96,18 @@ async def _cloud_recall(question, datasets=None):
     results = await asyncio.to_thread(
         _cloud_call, "POST", "/api/v1/recall", body, "application/json")
     if isinstance(results, str):
-        return results
+        results = [results]
     lines = []
     for r in results:
+        text = r.get("text", "") if isinstance(r, dict) else getattr(r, "text", r)
+        if not isinstance(text, str) or not text.strip():
+            continue
+        if text.strip().casefold().rstrip(".!?") == "i could not find an answer to this in your memory":
+            continue
         if isinstance(r, dict):
-            lines.append(f"[{r.get('dataset_name', 'memory')}] {r.get('text', '')}")
+            lines.append(f"[{r.get('dataset_name', 'memory')}] {text}")
         else:
-            lines.append(str(getattr(r, "text", r)))
+            lines.append(text)
     return "\n".join(lines)
 
 
@@ -224,6 +229,26 @@ def memory_only_card(memory: str):
 
 @app.post("/diagnose")
 async def diagnose(body: Ticket):
+    if is_price_regression(body.ticket):
+        source = await asyncio.to_thread(development_evidence, True)
+        verified = source["status"] == "live"
+        return {
+            "what_happened": (
+                "The Sunshine Box storefront displayed $3,900 per week instead of $39. "
+                "The demo change only affected displayed text, so checkout logic was untouched."
+                if verified else "The report matches the Sunshine Box demo, but its cause could not be verified live."
+            ),
+            "severity": "Medium" if verified else "Info",
+            "evidence": (
+                f'Commit {source["commit"][:7]} added Number(sunshinePrice.textContent) * 100 in '
+                f'sample_store/storefront.html. Entire checkpoint {source["checkpoint_id"]}.'
+                if verified else "Entire is unavailable. The panel shows the recorded checkpoint reference."
+            ),
+            "fix": "Remove the multiplication by 100 from the display formatter." if verified else "Confirm the checkpoint before changing pricing code.",
+            "verify": "Reload the demo storefront and confirm Sunshine Box displays $39 per week and checkout is unchanged.",
+            "memory_evidence_raw": "This demo diagnosis uses the Entire evidence below.",
+            "development_evidence": source,
+        }
     memory, recorded_resolutions = await recall(body.ticket)
     if client is None:
         return memory_only_card(memory)

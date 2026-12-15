@@ -19,6 +19,8 @@ Before starting Uvicorn, set `OPENAI_API_KEY` and `LLM_API_KEY` in the ignored `
 
 For Cognee Cloud, set both `COGNEE_SERVICE_URL` and `COGNEE_API_KEY` in `.env`. The dashboard can show a memory-only result if OpenAI formatting is unavailable.
 
+Use [BloomBox’s demo incidents](http://127.0.0.1:8000/storefront#incidents) to prefill a case in the desk. The price mismatch is a historical example. The storefront and checkout preview now both show $39.
+
 ## Memory flow
 
 - **Load sample memory** loads the fictional store reference and codebase map, business rules, and incident history into the `codebase_map`, `business_rules`, and `incident_history` datasets.

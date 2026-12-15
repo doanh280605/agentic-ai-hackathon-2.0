@@ -289,10 +289,10 @@ async def diagnose(body: Ticket):
         verified = source["status"] == "live"
         return {
             "what_happened": (
-                "The Sunshine Box storefront shows $3,900 per week instead of $39."
+                "The Sunshine Box storefront displayed $3,900 per week instead of $39."
                 if verified else "The report matches the Sunshine Box demo, but its cause could not be verified live."
             ),
-            "impact": "Shoppers see the wrong price. The change only affects the storefront display." if verified else None,
+            "impact": "The change affected only the displayed price. Checkout still showed $39." if verified else None,
             "next_step": (
                 "Ask your coding agent to correct the displayed price and check that checkout still works as before."
                 if verified else "Ask your coding agent to confirm the checkpoint before changing pricing code."

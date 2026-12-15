@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="BloomBox is a sample florist storefront with an illustrated weekly bouquet collection.">
+  <meta name="description" content="BloomBox is Shopkeeper’s demo flower shop.">
   <title>BloomBox | Weekly flowers</title>
   <link rel="icon" href="data:,">
   <style>
@@ -48,7 +48,7 @@
     h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.067em; line-height: 1.02; text-wrap: balance; }
     h1 { font-size: clamp(3.45rem, 6.85vw, 7.25rem); }
     h1 em { display: block; color: var(--wine); font-weight: 400; }
-    .hero p { max-width: 33ch; margin-block: 19px 25px; color: var(--muted); }
+    .hero-copy .button { margin-top: 22px; }
     .button {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
       padding: 9px 15px; border: 1px solid transparent; border-radius: 6px;
@@ -66,7 +66,6 @@
     .collection { padding-block: 0 60px; scroll-margin-top: 24px; }
     .collection-header { display: flex; align-items: end; justify-content: space-between; gap: 10px 22px; border-top: 1px solid var(--line); padding-block: 21px 20px; }
     h2 { font-size: clamp(2.3rem, 4.3vw, 4rem); }
-    .collection-header p { color: var(--muted); font-size: .88rem; }
     .catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
     .product { min-width: 0; display: grid; grid-template-rows: auto 1fr; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
     .product img { aspect-ratio: 5 / 4; height: auto; background: #ead4c4; }
@@ -76,6 +75,15 @@
     .product-action { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px 9px; }
     .price { font-size: .95rem; font-weight: 700; color: var(--wine-dark); }
     .unit { color: var(--muted); font-weight: 500; font-size: .77rem; white-space: nowrap; }
+
+    .incidents { padding-bottom: 52px; scroll-margin-top: 18px; }
+    .incident-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
+    .incident-list a {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 11px;
+      background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+      text-decoration: none; font-size: .85rem; font-weight: 650;
+    }
+    .incident-list a:hover { color: var(--wine); border-color: var(--wine); }
 
     footer { background: var(--paper); border-top: 1px solid var(--line); }
     footer .frame { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 15px; min-height: 62px; padding-block: 12px; }
@@ -106,12 +114,17 @@
       .hero { grid-template-columns: 1fr; padding-block: 13px 38px; }
       .hero-copy { padding: 12px 0 0; }
       h1 { font-size: clamp(3.25rem, 12vw, 5.45rem); }
-      .hero p { margin-block: 12px 16px; }
+      .hero-copy .button { margin-top: 16px; }
       .feature-photo { height: auto; }
       .collection-header { align-items: start; flex-direction: column; padding-block: 15px; }
       .catalog { grid-template-columns: minmax(0, 1fr); gap: 14px; }
       .product-copy { padding: 13px; }
       .collection { padding-bottom: 35px; }
+      .incident-list { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 420px) {
+      .masthead .frame, nav { gap: 8px; }
+      nav a { font-size: .77rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; }
@@ -125,7 +138,8 @@
       <a class="wordmark" href="/storefront" aria-label="BloomBox storefront">Bloom<span>Box</span></a>
       <nav aria-label="Storefront">
         <a href="#collection">Bouquets</a>
-        <a href="/desk">Shopkeeper desk</a>
+        <a href="#incidents">Demo incidents</a>
+        <a href="/desk">Desk</a>
       </nav>
     </div>
   </header>
@@ -133,8 +147,7 @@
   <main id="main" class="frame">
     <section class="hero" aria-labelledby="storefront-heading">
       <div class="hero-copy">
-        <h1 id="storefront-heading">Flowers for <em>the everyday.</em></h1>
-        <p>Seasonal bouquets, arranged by hand and delivered weekly.</p>
+        <h1 id="storefront-heading">Flowers, <em>delivered weekly.</em></h1>
         <a class="button" href="#collection">Browse bouquets <span aria-hidden="true">↘</span></a>
       </div>
       <figure class="feature-photo">
@@ -144,14 +157,13 @@
 
     <section class="collection" id="collection" aria-labelledby="collection-heading">
       <div class="collection-header">
-        <h2 id="collection-heading">This week’s bouquets</h2>
-        <p>Weekly subscriptions</p>
+        <h2 id="collection-heading">Bouquets</h2>
       </div>
       <div class="catalog">
         <article class="product">
           <img src="/static/storefront/sunshine.webp" width="600" height="480" alt="Sunflowers and white daisies in the Sunshine Box" loading="lazy">
           <div class="product-copy">
-            <div><h3>Sunshine Box</h3><p>Bright sunflowers and white daisies.</p></div>
+            <div><h3>Sunshine Box</h3><p>Sunflowers and daisies.</p></div>
             <div class="product-action">
               <p class="price">$<span id="sunshinePrice">39</span> <span class="unit">/ week</span></p>
               <button class="button secondary" type="button" data-preview="sunshine" aria-label="Preview Sunshine Box">Preview box</button>
@@ -161,7 +173,7 @@
         <article class="product">
           <img src="/static/storefront/rose.webp" width="600" height="480" alt="Dusty pink and red roses in the Rose Box" loading="lazy">
           <div class="product-copy">
-            <div><h3>Rose Box</h3><p>Dusky pink roses with deep red stems.</p></div>
+            <div><h3>Rose Box</h3><p>Pink and red roses.</p></div>
             <div class="product-action">
               <p class="price">$49 <span class="unit">/ week</span></p>
               <button class="button secondary" type="button" data-preview="rose" aria-label="Preview Rose Box">Preview box</button>
@@ -171,7 +183,7 @@
         <article class="product">
           <img src="/static/storefront/garden.webp" width="600" height="480" alt="Airy meadow flowers and greenery in the Garden Box" loading="lazy">
           <div class="product-copy">
-            <div><h3>Garden Box</h3><p>Seasonal mixed stems and greenery.</p></div>
+            <div><h3>Garden Box</h3><p>Mixed seasonal flowers.</p></div>
             <div class="product-action">
               <p class="price">$44 <span class="unit">/ week</span></p>
               <button class="button secondary" type="button" data-preview="garden" aria-label="Preview Garden Box">Preview box</button>
@@ -180,11 +192,21 @@
         </article>
       </div>
     </section>
+    <section class="incidents" id="incidents" aria-labelledby="incidents-heading">
+      <div class="collection-header"><h2 id="incidents-heading">Demo incidents</h2></div>
+      <ul class="incident-list">
+        <li><a href="/desk?sample=price">Past price mismatch <span aria-hidden="true">↗</span></a></li>
+        <li><a href="/desk?sample=checkout">Checkout decline <span aria-hidden="true">↗</span></a></li>
+        <li><a href="/desk?sample=payment">Unconfirmed payment <span aria-hidden="true">↗</span></a></li>
+        <li><a href="/desk?sample=privacy">Order privacy <span aria-hidden="true">↗</span></a></li>
+        <li><a href="/desk?sample=crm">Missing contacts <span aria-hidden="true">↗</span></a></li>
+      </ul>
+    </section>
   </main>
 
   <footer>
     <div class="frame">
-      <p>BloomBox is a fictional store for the Shopkeeper demo.</p>
+      <p>BloomBox demo store</p>
       <a href="/desk">Open incident desk</a>
     </div>
   </footer>
@@ -199,7 +221,7 @@
       <strong id="preview-price">$39</strong>
     </div>
     <button class="button" id="preview-pay" type="button" disabled>Pay $39</button>
-    <p class="preview-note">Checkout preview. Payments are disabled.</p>
+    <p class="preview-note">Demo checkout</p>
   </dialog>
 
   <script>

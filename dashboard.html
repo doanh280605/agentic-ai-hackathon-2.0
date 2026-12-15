@@ -231,7 +231,7 @@
             <h2 id="complaint-heading">Customer complaint</h2>
             <select id="sample-picker" class="button button-subtle sample-picker" aria-label="Use sample">
               <option value="">Use sample</option>
-              <option value="price">Wrong display price</option>
+              <option value="price">Past price mismatch</option>
               <option value="privacy">Order privacy</option>
               <option value="checkout">Checkout decline</option>
               <option value="crm">Missing contacts</option>
@@ -742,20 +742,24 @@
     }
 
     const sampleComplaints = {
-      price: "The Sunshine Box price on my BloomBox storefront looks 100× too high, but the checkout total is correct.",
+      price: "The Sunshine Box price on the BloomBox storefront was 100× too high, but the checkout total was correct.",
       privacy: "A customer says her order page showed someone else’s order and delivery address. What happened?",
       checkout: "Several customers say their cards were declined at checkout. What should we check?",
       crm: "Recent paying customers are missing from our delivery contact list. What should we check?",
       payment: "An order says it was paid, but our payment provider has no matching confirmation. What should we check?",
     };
-    samplePicker.addEventListener("change", () => {
-      const complaint = sampleComplaints[samplePicker.value];
-      if (!complaint) return;
-      ticket.value = complaint;
+    function applySample(key) {
+      if (!Object.hasOwn(sampleComplaints, key)) return false;
+      ticket.value = sampleComplaints[key];
       samplePicker.value = "";
       ticket.dispatchEvent(new Event("input"));
-      ticket.focus();
+      return true;
+    }
+
+    samplePicker.addEventListener("change", () => {
+      if (applySample(samplePicker.value)) ticket.focus();
     });
+    applySample(new URLSearchParams(location.search).get("sample"));
 
     document.getElementById("diagnose-form").addEventListener("submit", (event) => {
       event.preventDefault();

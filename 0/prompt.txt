@@ -1,0 +1,6 @@
+siwtch the branch to main for me and then deploy them on local host so i can test the feature agian
+
+---
+
+this is my friend prompt on what he want to integrate for cognee: Pull latest main. Run entire status, then make one small change: add a "Demo" section to README.md with the run-of-show, storefront incidents, diagnose, restart proof, resolve write-back, Entire checkpoint. Commit it and push. Then run entire checkpoint list and entire checkpoint explain on the newest checkpoint and send me the checkpoint ID and explain output. Do not touch app.py or dashboard.html.
+do this for me

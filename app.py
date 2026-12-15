@@ -196,13 +196,22 @@ async def resolve(body: Outcome):
 
 @app.get("/", response_class=HTMLResponse)
 def home():
+    checkpoint = os.getenv("ENTIRE_CHECKPOINT_ID", "pending, set ENTIRE_CHECKPOINT_ID")
+    proof = (
+        "<div class=card><b>Proof:</b> Cognee memory datasets "
+        "codebase_map, business_rules, incident_history. "
+        f"Entire checkpoint: <code>{checkpoint}</code> "
+        "(inspect with <code>entire checkpoint explain</code>). "
+        "Entire remembers how the code was built, Cognee remembers "
+        "how the store works.</div>"
+    )
     return """<!doctype html><html><head><title>Shopkeeper</title>
 <style>body{font-family:system-ui;max-width:760px;margin:40px auto;padding:0 16px}
 textarea{width:100%;height:90px}button{padding:10px 18px;margin:8px 8px 8px 0}
 .card{border:1px solid #ddd;border-radius:12px;padding:16px;margin-top:16px}
 pre{white-space:pre-wrap;background:#f6f6f6;padding:12px;border-radius:8px}</style></head>
 <body><h1>Shopkeeper</h1>
-<p>Your AI built the store. Shopkeeper remembers how it works.</p>
+<p>Your AI built the store. Shopkeeper remembers how it works.</p>""" + proof + """
 <button onclick="seed()">1. Seed memory</button>
 <textarea id="ticket">A customer just emailed: she can see someone else's order and address when she changes the number in the link. What happened, how bad is it, and what do we do?</textarea>
 <button onclick="diagnose()">2. Diagnose</button>

@@ -1,0 +1,2 @@
+acutlaly the expand modal on the right side is the right move, this compact move is too rigid and it pretty hard to see, so move back to the old UI jus tmake sure the container is the same height before anythiig change or got added and then pusht he code to github so we can merge them into 1 flow and test it before the deadline
+what wea re having right now is kinda ugly ass UI ngl but im fine with it temporary

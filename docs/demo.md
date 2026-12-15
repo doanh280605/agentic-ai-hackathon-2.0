@@ -9,8 +9,19 @@ Use a local Shopkeeper server at port 8000 with the OpenAI key loaded from ignor
 1. Introduce Maya and click **Load sample memory**. In a time-limited presentation, load it before starting and show the three source names in the diagnosis evidence.
 2. Choose **Order privacy** under **Use sample**, then **Diagnose complaint**. Select **View retrieved memory** and point to prior incident `INC-1090` and the business rule that customers may see only their own orders. Use **Expand** if the audience needs a larger view.
 3. Stop and restart Uvicorn with the same storage directories. Open a fresh tab, choose the same sample, and diagnose again without reloading memory. Point to the same incident and business rule.
-4. Select **Record resolution** and save a labeled simulation, such as “BloomBox demo only. INC-1090: staff recorded that order ownership checks passed a privacy review. Review record BLOOM-VERIFY.” Diagnose again and show the saved reference in the retrieved evidence.
-5. Run `entire checkpoint explain 01M9XNZGYGTS67HYBZ0RYE665W`. Show how the app started returning retrieved evidence and stopped generating diagnoses from an empty store. Show Snyk scan evidence only if a scan completed.
+4. Select **Record resolution** and save a labeled simulation, such as “BloomBox demo only. INC-1090: staff recorded that order ownership checks passed a privacy review. Review record BLOOM-VERIFY.” Restart Uvicorn with the same storage or cloud tenant, open a fresh tab, and diagnose without loading memory. Show `BLOOM-VERIFY` in **View retrieved memory**.
+5. In **Development evidence**, open the linked commit in Entire. Show the session behind Shopkeeper’s decision to surface actual Cognee context and stop when no evidence matches. If the panel says **Recorded evidence**, the runtime lookup could not verify the checkpoint. Confirm that judges can open the link with their Entire access.
+
+## Development memory
+
+Sync the reviewed lesson once, then recall it from a fresh process using the same Cognee configuration.
+
+```sh
+.venv/bin/python sync_entire_to_cognee.py 01M9XNZGYGTS67HYBZ0RYE665W
+.venv/bin/python sync_entire_to_cognee.py --recall 'What should Shopkeeper do when retrieval has no matching evidence?'
+```
+
+`--dry-run` previews the reviewed lesson and its checkpoint and commit references. Cognee stores these in `development_lessons`. The full session remains in Entire, and customer triage continues to retrieve from its existing datasets.
 
 ## 90-second pitch
 

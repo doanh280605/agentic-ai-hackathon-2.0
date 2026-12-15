@@ -163,7 +163,8 @@
       white-space: pre-line; overflow-wrap: anywhere;
     }
     .finding ul { padding-left: 18px; }
-    .finding-summary, .finding-evidence, .raw-memory { grid-column: 1 / -1; }
+    .finding-summary, .finding-evidence, .raw-memory, .development-evidence { grid-column: 1 / -1; }
+    .development-evidence a { color: var(--pine); overflow-wrap: anywhere; }
     .finding-summary p { color: var(--ink); font-size: 1rem; }
     details summary { color: var(--pine); font-size: .82rem; font-weight: 700; padding-block: 10px; }
     .raw-memory pre {
@@ -276,6 +277,15 @@
               <summary>View retrieved memory</summary>
               <pre id="raw-memory-value" tabindex="0" aria-label="Retrieved memory"></pre>
             </details>
+            <section class="finding development-evidence" aria-labelledby="development-heading">
+              <h3 id="development-heading">Development evidence</h3>
+              <p id="development-status" role="status"></p>
+              <p id="development-decision" hidden></p>
+              <p id="development-links" hidden>
+                Checkpoint <code id="development-checkpoint"></code><br>
+                <a id="development-commit" target="_blank" rel="noopener noreferrer"></a>
+              </p>
+            </section>
           </div>
 
           <details class="resolution" id="resolution-panel">
@@ -440,6 +450,27 @@
       }
     }
 
+    async function loadDevelopmentEvidence() {
+      const status = document.getElementById("development-status");
+      const decision = document.getElementById("development-decision");
+      const links = document.getElementById("development-links");
+      status.textContent = "Checking Entire…";
+      try {
+        const response = await fetch("/development-evidence", { cache: "no-store" });
+        if (!response.ok) throw new Error("Evidence unavailable");
+        const evidence = await response.json();
+        status.textContent = `${evidence.status === "live" ? "Verified in Entire" : "Recorded evidence"} · ${evidence.scope}`;
+        decision.textContent = evidence.explanation;
+        document.getElementById("development-checkpoint").textContent = evidence.checkpoint_id;
+        const link = document.getElementById("development-commit");
+        link.href = evidence.entire_url;
+        link.textContent = `Open commit ${evidence.commit.slice(0, 7)} in Entire`;
+        decision.hidden = links.hidden = false;
+      } catch {
+        status.textContent = decision.hidden ? "Development evidence is unavailable." : "Recorded evidence · Shopkeeper development decision";
+      }
+    }
+
     function renderDiagnosis(data, submittedTicket) {
       if (!data || !isText(data.severity) || !isText(data.memory_evidence_raw)) return false;
       for (const field of findings.keys()) {
@@ -467,6 +498,7 @@
       emptyResult.hidden = true;
       result.hidden = false;
       expandButton.hidden = false;
+      loadDevelopmentEvidence();
       return true;
     }
 

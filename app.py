@@ -18,7 +18,10 @@ from pydantic import BaseModel
 
 load_dotenv()
 app = FastAPI(title="Shopkeeper")
-client = AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"])
+_openai_key = os.getenv("OPENAI_API_KEY")
+# OpenAI only formats the card. Cognee memory is the product, so a missing
+# or failing OpenAI key must never stop the demo from starting.
+client = AsyncOpenAI(api_key=_openai_key) if _openai_key else None
 SEED_DIR = Path(__file__).parent / "seed"
 DATASETS = ["codebase_map", "business_rules", "incident_history"]
 
@@ -56,8 +59,24 @@ async def remember(text: str, dataset: str):
         await cognee.cognify(datasets=[dataset])
 
 
+_seeded_this_run = False
+
+
+@app.get("/health")
+def health():
+    return {
+        "ok": True,
+        "cognee_cloud_configured": bool(os.getenv("COGNEE_SERVICE_URL") and os.getenv("COGNEE_API_KEY")),
+        "openai_configured": client is not None,
+        "seeded_this_run": _seeded_this_run,
+    }
+
+
 @app.post("/seed")
 async def seed():
+    global _seeded_this_run
+    if _seeded_this_run or os.getenv("SHOPKEEPER_ALREADY_SEEDED") == "1":
+        return {"ok": True, "datasets": DATASETS, "already_seeded": True}
     for name in DATASETS:
         text = (SEED_DIR / f"{name}.txt").read_text()
         await remember(text, name)
@@ -66,7 +85,8 @@ async def seed():
     for f in sorted(store.iterdir()):
         if f.is_file():
             await remember(f"File {f.name}:\n{f.read_text()}", "codebase_map")
-    return {"ok": True, "datasets": DATASETS}
+    _seeded_this_run = True
+    return {"ok": True, "datasets": DATASETS, "already_seeded": False}
 
 
 async def recall(question: str) -> str:
@@ -95,14 +115,35 @@ Ticket: {body.ticket}
 
 Memory:
 {memory}"""
-    resp = await client.chat.completions.create(
-        model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-        messages=[{"role": "user", "content": prompt}],
-        response_format={"type": "json_object"},
-    )
-    card = json.loads(resp.choices[0].message.content)
-    card["memory_evidence_raw"] = memory
-    return card
+    if client is not None:
+        try:
+            resp = await client.chat.completions.create(
+                model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+                messages=[{"role": "user", "content": prompt}],
+                response_format={"type": "json_object"},
+                timeout=30,
+            )
+            card = json.loads(resp.choices[0].message.content)
+            card["card_source"] = "openai_from_cognee_memory"
+            card["memory_evidence_raw"] = memory
+            return card
+        except Exception:
+            pass  # fall through to the memory-only card below
+    # Fallback: no OpenAI key, or OpenAI failed. Show the Cognee memory
+    # itself, plainly labeled. Nothing here is invented, the evidence
+    # section is the raw recall, trimmed for the card.
+    evidence = memory.strip()
+    if len(evidence) > 1200:
+        evidence = evidence[:1200].rsplit(" ", 1)[0] + "..."
+    return {
+        "what_happened": "Shopkeeper found matching memory for this ticket. Read the evidence below, it names the past incident and the rule this breaks.",
+        "severity": "Check the evidence. If it names a past customer-data incident, treat this as high until fixed.",
+        "evidence": evidence or "No memory came back. Seed memory first, then diagnose again.",
+        "fix": "Fix the cause named in the evidence, then mark resolved so the outcome goes back into memory.",
+        "verify": "Repeat the customer report with two sample accounts. One customer must not be able to load another customer's order.",
+        "card_source": "cognee_memory_fallback_no_openai",
+        "memory_evidence_raw": memory,
+    }
 
 
 @app.post("/resolve")
@@ -128,16 +169,19 @@ pre{white-space:pre-wrap;background:#f6f6f6;padding:12px;border-radius:8px}</sty
 <script>
 async function post(path, body){const r=await fetch(path,{method:'POST',
 headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
-return r.json();}
-async function seed(){out.innerHTML='Seeding Cognee memory...';
-const d=await post('/seed');out.innerHTML='<div class=card>Memory ready: '+d.datasets.join(', ')+'</div>';}
-async function diagnose(){out.innerHTML='Asking memory...';
+const d=await r.json().catch(()=>({}));
+if(!r.ok) throw new Error(d.detail||('Request failed: '+r.status));
+return d;}
+function showError(e){out.innerHTML='<div class=card><h2>Something failed</h2><p>'+e.message+'</p><p>Check the server terminal, then try again. Your Cognee memory is not lost.</p></div>';}
+async function seed(){out.innerHTML='Seeding Cognee memory...';try{
+const d=await post('/seed');out.innerHTML='<div class=card>'+(d.already_seeded?'Memory already seeded, skipped to avoid duplicates.':'Memory ready: '+d.datasets.join(', '))+'</div>';}catch(e){showError(e);}}
+async function diagnose(){out.innerHTML='Asking memory...';try{
 const d=await post('/diagnose',{ticket:ticket.value});
 out.innerHTML=`<div class=card><h2>${d.severity}</h2>
 <p><b>What happened:</b> ${d.what_happened}</p>
 <p><b>Evidence from memory:</b> ${d.evidence}</p>
 <p><b>Fix:</b> ${d.fix}</p><p><b>Verify:</b> ${d.verify}</p>
-<details><summary>Raw Cognee memory</summary><pre>${d.memory_evidence_raw}</pre></details></div>`;}
+<details><summary>Raw Cognee memory</summary><pre>${d.memory_evidence_raw}</pre></details></div>`;}catch(e){showError(e);}}
 async function resolveIt(){await post('/resolve',{outcome:
 'Incident resolved Dec 15: orders API now checks the order belongs to the logged-in customer before returning it. Verified with two sample accounts. Customer A cannot load customer B order.'});
 out.innerHTML='<div class=card>Saved to memory. Restart the server and diagnose again to prove recall.</div>';}

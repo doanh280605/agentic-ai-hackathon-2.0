@@ -3,11 +3,16 @@
 import argparse
 import asyncio
 
-from development_evidence import CHECKPOINT, DATASET, development_evidence
+from fastapi import HTTPException
+
+from development_evidence import CHECKPOINT, COMMIT, DATASET, EXPLANATION, checkpoint_verified
 
 
 async def sync(args):
-    from app import _cloud_recall, _cloud_remember, cloud_key, cloud_url, cognee, SearchType
+    from app import (
+        DevelopmentLesson, SearchType, _cloud_recall, cloud_key, cloud_url,
+        cognee, format_development_lesson, save_development_lesson,
+    )
 
     if bool(cloud_url) != bool(cloud_key):
         raise SystemExit("Set both COGNEE_SERVICE_URL and COGNEE_API_KEY for cloud mode.")
@@ -26,23 +31,23 @@ async def sync(args):
         print(result)
         return
 
-    evidence = development_evidence()
-    if evidence["status"] != "live":
-        raise SystemExit("Entire could not verify the checkpoint and commit.")
-    note = (
-        f'Shopkeeper development decision. Entire checkpoint {evidence["checkpoint_id"]}.\n'
-        f'Commit {evidence["commit"]}. {evidence["entire_url"]}\n'
-        f'Lesson: {evidence["explanation"]}'
+    lesson = DevelopmentLesson(
+        commit=COMMIT, checkpoint=CHECKPOINT, summary=EXPLANATION,
+        reason="Keep a diagnosis grounded in stored evidence.",
+        verification="The reviewed development decision calls for checking empty memory and source context.",
     )
     if args.dry_run:
-        print(note)
+        if not await asyncio.to_thread(checkpoint_verified, COMMIT, CHECKPOINT):
+            raise SystemExit("Entire could not verify the checkpoint and commit.")
+        print(format_development_lesson(lesson))
         return
 
-    if cloud_url:
-        await _cloud_remember(note, DATASET)
-    else:
-        await cognee.remember(note, dataset_name=DATASET, self_improvement=False)
-    print(f"Saved {CHECKPOINT} in Cognee dataset {DATASET}.")
+    try:
+        result = await save_development_lesson(lesson)
+    except HTTPException as error:
+        raise SystemExit(error.detail) from None
+    status = "Already saved" if result["already_saved"] else "Saved"
+    print(f"{status} {CHECKPOINT} in Cognee dataset {DATASET}.")
 
 
 def main():

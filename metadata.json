@@ -3,7 +3,7 @@
   "checkpoint_id": "01M9Y1G2EJC71AVNKQZJ4JR096",
   "strategy": "manual-commit",
   "branch": "feat/maya-triage",
-  "checkpoints_count": 3,
+  "checkpoints_count": 4,
   "files_touched": [
     "README.md",
     "app.py",
@@ -29,23 +29,30 @@
       "compact_transcript": "/1/transcript.jsonl",
       "content_hash": "/1/content_hash.txt",
       "prompt": "/1/prompt.txt"
+    },
+    {
+      "metadata": "/2/metadata.json",
+      "transcript": "/2/full.jsonl",
+      "compact_transcript": "/2/transcript.jsonl",
+      "content_hash": "/2/content_hash.txt",
+      "prompt": ""
     }
   ],
   "token_usage": {
-    "input_tokens": 54646,
+    "input_tokens": 59476,
     "cache_creation_tokens": 0,
-    "cache_read_tokens": 12532050,
-    "output_tokens": 12925,
-    "api_call_count": 43
+    "cache_read_tokens": 12806078,
+    "output_tokens": 14469,
+    "api_call_count": 48
   },
   "redaction": {
-    "replacements": 12207,
+    "replacements": 12214,
     "layers": {
-      "betterleaks": 27,
-      "connection_string": 12,
+      "betterleaks": 36,
+      "connection_string": 16,
       "credential_key": 0,
       "credential_value": 36,
-      "credentialed_uri": 9,
+      "credentialed_uri": 12,
       "entropy": 12727,
       "key_context": 0,
       "provider_token": 0,

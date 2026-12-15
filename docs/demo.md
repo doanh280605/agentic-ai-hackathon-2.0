@@ -7,8 +7,8 @@ Use a local Shopkeeper server at port 8000 with the OpenAI key loaded from ignor
 ## Live sequence
 
 1. Introduce Maya and click **Load sample memory**. In a time-limited presentation, load it before starting and show the three source names in the diagnosis evidence.
-2. Click **Use sample**, then **Diagnose complaint**. Select **View retrieved memory** and point to prior incident `INC-1090` and the business rule that customers may see only their own orders.
-3. Stop and restart Uvicorn with the same storage directories. Open a fresh tab, click **Use sample**, and diagnose again without reloading memory. Point to the same incident and business rule.
+2. Choose **Order privacy** under **Use sample**, then **Diagnose complaint**. Select **View retrieved memory** and point to prior incident `INC-1090` and the business rule that customers may see only their own orders. Use **Expand** if the audience needs a larger view.
+3. Stop and restart Uvicorn with the same storage directories. Open a fresh tab, choose the same sample, and diagnose again without reloading memory. Point to the same incident and business rule.
 4. Select **Record resolution** and save a labeled simulation, such as “BloomBox demo only. INC-1090: staff recorded that order ownership checks passed a privacy review. Review record BLOOM-VERIFY.” Diagnose again and show the saved reference in the retrieved evidence.
 5. Run `entire checkpoint explain 01M9XNZGYGTS67HYBZ0RYE665W`. Show how the app started returning retrieved evidence and stopped generating diagnoses from an empty store. Show Snyk scan evidence only if a scan completed.
 

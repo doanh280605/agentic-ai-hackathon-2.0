@@ -15,7 +15,7 @@ cp -n .env.example .env
 .venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-Before starting Uvicorn, set `OPENAI_API_KEY` and `LLM_API_KEY` in the ignored `.env` using the team’s OpenAI key. Open [localhost:8000](http://127.0.0.1:8000), click **Load sample memory** once, then **Use sample** and **Diagnose complaint**. Use synthetic information only.
+Before starting Uvicorn, set `OPENAI_API_KEY` and `LLM_API_KEY` in the ignored `.env` using the team’s OpenAI key. Open [localhost:8000](http://127.0.0.1:8000), click **Load sample memory** once, choose **Order privacy** under **Use sample**, then click **Diagnose complaint**. Use synthetic information only.
 
 ## Memory flow
 

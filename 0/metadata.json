@@ -40,12 +40,12 @@
     "subagent_tokens_complete": true
   },
   "redaction": {
-    "replacements": 655,
+    "replacements": 659,
     "layers": {
       "betterleaks": 9,
       "connection_string": 4,
       "credential_key": 0,
-      "credential_value": 9,
+      "credential_value": 13,
       "credentialed_uri": 3,
       "entropy": 1216,
       "key_context": 0,

@@ -32,6 +32,20 @@ small{color:#776}.banner{background:#fff3cd;padding:10px 32px;font-size:14px}
 <div id="result"></div>
 </div>
 
+<h2>Try checkout</h2>
+<div class="card">
+<p>Sunshine Box, $39/week. Card ending 4242, Chase. Billing ZIP is below the fold on mobile and optional since the Dec 8 redesign.</p>
+<input id="zip" placeholder="Billing ZIP (optional)"> <button onclick="checkout()">Pay $39</button>
+<div id="checkoutResult"></div>
+</div>
+
+<h2>Behind the scenes, integrations</h2>
+<div class="card">
+<button onclick="crm()">Run CRM sync</button>
+<button onclick="webhook()">Send fake Stripe webhook</button>
+<div id="integrationResult"></div>
+</div>
+
 <h2>Problems happening right now</h2>
 <div id="problems"></div>
 </main>
@@ -56,6 +70,18 @@ function showProblems(){
  <div class="problem"><h3>2. Checkout dropped billing ZIP (INC-1042, Oct 21)</h3><p>Dec 8 redesign hid billing ZIP on mobile. Chase cards failed address verification, auth rate fell, about $11,400 in orders at risk.</p></div>
  <div class="problem"><h3>3. CRM sync silently broken (INC-1103, Nov 26)</h3><p>CRM renamed customer_email to email. Sync still sends the old field, so new paying customers never appear in the CRM.</p></div>
  <div class="problem"><h3>4. Stripe webhook trusts anyone</h3><p>Webhook handler marks orders paid without verifying the Stripe signature. A fake request could mark an unpaid order paid.</p></div>`;
+}
+function checkout(){
+ const zip=document.getElementById('zip').value.trim();
+ document.getElementById('checkoutResult').innerHTML = zip
+  ? '<div class="ok"><h3>Payment approved</h3><p>Billing ZIP sent, Chase address verification passed.</p></div>'
+  : '<div class="problem"><h3>Payment declined</h3><p><b>PROBLEM:</b> No billing ZIP was sent, so Chase address verification failed. This is INC-1042: the Dec 8 redesign hid the ZIP field, auth rate fell, about $11,400 in orders at risk. Maya only sees "declined", not why.</p></div>';
+}
+function crm(){
+ document.getElementById('integrationResult').innerHTML='<div class="problem"><h3>CRM sync ran, nobody arrived</h3><p><b>PROBLEM:</b> Sync sent field <code>customer_email</code>, but the CRM renamed it to <code>email</code> on Nov 24. New paying customers never appear in the CRM, so delivery updates stop. INC-1103, silent since Nov 26.</p></div>';
+}
+function webhook(){
+ document.getElementById('integrationResult').innerHTML='<div class="problem"><h3>Order marked paid, no payment taken</h3><p><b>PROBLEM:</b> The webhook handler never verifies the Stripe signature, so this fake request marked an unpaid order paid. Rule broken: an order is only paid after Stripe confirms.</p></div>';
 }
 track();
 </script></body></html>

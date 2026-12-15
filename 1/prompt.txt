@@ -1,0 +1,5 @@
+merge to main bruh now what ever there are it will be use for demo so merge into main for me and delete that sub branch for me
+
+---
+
+Help me fix Shopkeeper incident ac37893348b64259ab5547bb23d7f916. Run python3 '/Users/Doanh/agentic-ai-hackathon-2.0/shopkeeper_agent.py' read ac37893348b64259ab5547bb23d7f916 to get the diagnosis and Entire reference. Work in my repo and verify any fix. Send a draft with python3 '/Users/Doanh/agentic-ai-hackathon-2.0/shopkeeper_agent.py' draft ac37893348b64259ab5547bb23d7f916 --summary "What changed" --commit FULL_FIX_SHA --verification "Checks run and results". If the fix is pending, send only --summary. I’ll review and save the resolution in Shopkeeper.

@@ -5,8 +5,11 @@ Env, in .env, never committed. Two Cognee modes:
 - Local Cognee: LLM_PROVIDER=openai + LLM_API_KEY (your OpenAI key)
 Either way OPENAI_API_KEY is used for the diagnosis card.
 """
+import asyncio
 import json
 import os
+import urllib.request
+import uuid
 from pathlib import Path
 
 import cognee
@@ -34,25 +37,62 @@ class Outcome(BaseModel):
     outcome: str
 
 
-_connected = False
+def _cloud():
+    url = os.getenv("COGNEE_SERVICE_URL", "").rstrip("/")
+    key = os.getenv("COGNEE_API_KEY", "")
+    tenant = os.getenv("COGNEE_TENANT_ID", "")
+    if not tenant and "tenant-" in url:
+        tenant = url.split("tenant-", 1)[1].split(".")[0]
+    return url, key, tenant
 
 
-async def ensure_connected():
-    """Connect to Cognee Cloud when configured. Local mode needs no connect."""
-    global _connected
-    if _connected:
-        return
-    url = os.getenv("COGNEE_SERVICE_URL")
-    key = os.getenv("COGNEE_API_KEY")
-    if url and key and hasattr(cognee, "serve"):
-        await cognee.serve(url=url, api_key=key)
-    _connected = True
+def _cloud_call(method, path, body=None, content_type=None):
+    """Cognee Cloud HTTP API. SDK serve() auth returned 500 against this
+    tenant on Dec 15, 2026, while the documented HTTP API with X-Api-Key
+    and X-Tenant-Id works, so cloud mode uses HTTP directly."""
+    url, key, tenant = _cloud()
+    req = urllib.request.Request(url + path, data=body, method=method)
+    req.add_header("X-Api-Key", key)
+    if tenant:
+        req.add_header("X-Tenant-Id", tenant)
+    if content_type:
+        req.add_header("Content-Type", content_type)
+    with urllib.request.urlopen(req, timeout=300) as r:
+        return json.loads(r.read().decode() or "{}")
+
+
+async def _cloud_remember(text, dataset):
+    boundary = "----shopkeeper" + uuid.uuid4().hex
+    parts = []
+    for name, value in [("datasetName", dataset), ("raw_data", text), ("run_in_background", "false")]:
+        parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n")
+    body = ("".join(parts) + f"--{boundary}--\r\n").encode()
+    return await asyncio.to_thread(
+        _cloud_call, "POST", "/api/v1/remember", body,
+        f"multipart/form-data; boundary={boundary}")
+
+
+async def _cloud_recall(question):
+    body = json.dumps({"query": question, "datasets": DATASETS}).encode()
+    results = await asyncio.to_thread(
+        _cloud_call, "POST", "/api/v1/recall", body, "application/json")
+    if isinstance(results, str):
+        return results
+    lines = []
+    for r in results:
+        if isinstance(r, dict):
+            lines.append(f"[{r.get('dataset_name', 'memory')}] {r.get('text', '')}")
+        else:
+            lines.append(str(getattr(r, "text", r)))
+    return "\n".join(lines)
 
 
 async def remember(text: str, dataset: str):
-    """Official event API is remember/recall. Fall back to add/cognify."""
-    await ensure_connected()
-    if hasattr(cognee, "remember"):
+    """Official event API is remember/recall. Cloud uses HTTP API."""
+    url, key, _ = _cloud()
+    if url and key:
+        await _cloud_remember(text, dataset)
+    elif hasattr(cognee, "remember"):
         await cognee.remember(text, dataset_name=dataset)
     else:
         await cognee.add(text, dataset_name=dataset)
@@ -90,7 +130,9 @@ async def seed():
 
 
 async def recall(question: str) -> str:
-    await ensure_connected()
+    url, key, _ = _cloud()
+    if url and key:
+        return await _cloud_recall(question)
     if hasattr(cognee, "recall"):
         try:
             results = await cognee.recall(question, datasets=DATASETS)

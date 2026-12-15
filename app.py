@@ -1,6 +1,9 @@
 """Shopkeeper V1: one file, super simple.
 Run: uvicorn app:app --reload --port 8000
-Env: OPENAI_API_KEY and LLM_API_KEY (same key), in .env, never committed.
+Env, in .env, never committed. Two Cognee modes:
+- Cognee Cloud (GitHub sign-in): COGNEE_SERVICE_URL + COGNEE_API_KEY from platform.cognee.ai
+- Local Cognee: LLM_PROVIDER=openai + LLM_API_KEY (your OpenAI key)
+Either way OPENAI_API_KEY is used for the diagnosis card.
 """
 import json
 import os
@@ -28,8 +31,24 @@ class Outcome(BaseModel):
     outcome: str
 
 
+_connected = False
+
+
+async def ensure_connected():
+    """Connect to Cognee Cloud when configured. Local mode needs no connect."""
+    global _connected
+    if _connected:
+        return
+    url = os.getenv("COGNEE_SERVICE_URL")
+    key = os.getenv("COGNEE_API_KEY")
+    if url and key and hasattr(cognee, "serve"):
+        await cognee.serve(url=url, api_key=key)
+    _connected = True
+
+
 async def remember(text: str, dataset: str):
     """Official event API is remember/recall. Fall back to add/cognify."""
+    await ensure_connected()
     if hasattr(cognee, "remember"):
         await cognee.remember(text, dataset_name=dataset)
     else:
@@ -51,6 +70,7 @@ async def seed():
 
 
 async def recall(question: str) -> str:
+    await ensure_connected()
     if hasattr(cognee, "recall"):
         try:
             results = await cognee.recall(question, datasets=DATASETS)
@@ -60,7 +80,7 @@ async def recall(question: str) -> str:
         results = await cognee.search(question)
     if isinstance(results, str):
         return results
-    return "\n".join(str(r) for r in results)
+    return "\n".join(str(getattr(r, "text", r)) for r in results)
 
 
 @app.post("/diagnose")

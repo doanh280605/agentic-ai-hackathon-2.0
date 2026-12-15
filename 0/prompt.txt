@@ -1,0 +1,17 @@
+what do you mean organizer submission link? what is that
+
+---
+
+[Image #1] the dianosis on the right sde is not even the smae height of the stuff ont eh left, meaning that they are not looking nice right now and i think we dont even need a landing page lol or we can add one if we want but it doesnt really matter i guessed? 
+and the design should look like a saas compnay bruh what you are having looks so ass and mid? remove some irrelevant information
+
+---
+
+like reove some bullshit like what did cusomter report? it already in the big ass haeder sayinh customer complaint
+text input field should have placeholder 
+[Image #1] the style look kidna ahh bro wow me more, like the alike website? we are vobecoding not doing this by hand and what we having right now is like code by hand 20 years ago
+
+---
+
+[Image #1] the top nav bar is not even sticky i can literrally move it when i scroll. this is some sloppy UI 
+I told you to install all the repo liek 21st magic ddev and shi to make the UI better bro

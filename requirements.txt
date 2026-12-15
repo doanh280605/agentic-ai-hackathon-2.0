@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+cognee
+openai
+python-dotenv

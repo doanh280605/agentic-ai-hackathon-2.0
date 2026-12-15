@@ -1,0 +1,29 @@
+merge to main for me
+
+---
+
+in cognee we have some develop tools or development lession,
+
+---
+
+does our agent (LLM API key) have access ot cognee development lesson? this is what i have from cognee when i ask about development lesson 
+•	Test both successful and empty-memory cases: show the retrieved evidence for a diagnosis, and stop when none matches. (development_lessons)
+	•	Keep display-only changes separate from checkout logic, and verify the displayed result while confirming the checkout fixture is unchanged. (development_lessons)
+	•	Treat integration field renames as a risk for silent sync failures; verify mappings and rerun affected syncs. (incident_history)
+	•	Enforce order ownership checks and test access with separate customer accounts. (incident_history)
+
+
+and i want to make sure that our agent knows that
+no code change need for now
+what is the record solution section as well? what is that for? waiting for agent darfts? i dont get the purpose of that part? is that hte section when we copy and shi and run it the copy handoff through our agent, we will then can see the agent knowledge base/graph upate in real time or no?
+
+---
+
+that is literally the best way to show the judge how htese features work together
+
+---
+
+2. Copy for my agent. Codex fixes and tests the storefront, then sends a draft. Record resolution updates within a few seconds with what changed, the fix commit, and the checks Codex ran.
+3. Save resolution. This is when Shopkeeper writes the approved draft to Cognee. The panel shows the draft and save status. To show the graph, open Cognee separately and query it after saving.
+
+i dotn get this give me th exampel with the flow so i can understand this deeply

@@ -9,497 +9,247 @@
   <style>
     :root {
       color-scheme: light;
-      --paper: #f6f2ed;
-      --surface: #fffcf8;
-      --ink: #2d2327;
-      --muted: #63565a;
-      --line: #ddd3cb;
-      --accent: #8f403e;
-      --accent-dark: #70302f;
-      --accent-soft: #f6e8e1;
-      --plum: #402e38;
-      --success: #31583f;
-      --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+      --ink: #201d36;
+      --muted: #63637a;
+      --line: #e5e3ef;
+      --surface: #fff;
+      --canvas: #f6f6fa;
+      --accent: #6445dc;
+      --accent-dark: #5033bd;
+      --tint: #f1edff;
+      --radius: 16px;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      font-size: 15px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
-
     body {
-      margin: 0;
-      background:
-        radial-gradient(ellipse at 92% 0%, #efdcd3 0%, transparent 40rem),
-        var(--paper);
-      color: var(--ink);
-      font: 1rem/1.55 var(--sans);
+      margin: 0; min-height: 100dvh; color: var(--ink);
+      background: radial-gradient(ellipse at 92% 8%, #ece8fb 0%, transparent 48%), var(--canvas);
+      background-repeat: no-repeat;
     }
-
-    h1, h2, h3, p { margin: 0; }
     button, textarea { font: inherit; }
     button { cursor: pointer; }
-    button:disabled { cursor: default; opacity: 0.65; }
-    :focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 4px; }
-    [tabindex="-1"]:focus { outline-offset: 6px; }
-
-    .frame {
-      width: min(100% - 64px, 1120px);
-      margin-inline: auto;
+    button:disabled { cursor: default; opacity: .47; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    main:focus, #diagnosis-heading:focus { outline: none; }
+    h1, h2, h3, p { margin: 0; }
+    .sr-only, .skip-link:not(:focus) {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
     }
-
-    .skip-link {
-      position: absolute;
-      z-index: 2;
-      top: 8px;
-      left: 8px;
-      padding: 10px 14px;
-      border-radius: 4px;
-      background: var(--surface);
-      color: var(--ink);
-      transform: translateY(-150%);
+    .skip-link:focus {
+      position: fixed; z-index: 5; top: 10px; left: 10px; padding: 10px;
+      border-radius: 8px; background: white; color: var(--accent-dark);
     }
-
-    .skip-link:focus { transform: translateY(0); }
 
     .topbar {
-      border-bottom: 1px solid var(--line);
-      background: rgb(255 252 248 / 65%);
+      position: sticky; z-index: 3; top: 0;
+      color: white; background: #19162b;
+      box-shadow: 0 1px 0 #140d292b, 0 6px 20px #1a13331a;
     }
-
     .topbar-inner {
-      display: flex;
-      min-height: 73px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+      width: min(100%, 1250px); min-height: 61px; margin-inline: auto; padding: 10px clamp(16px, 4vw, 47px);
+      display: flex; align-items: center; gap: 15px;
     }
-
-    .wordmark {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      color: var(--ink);
-      font: 700 1.65rem/1 var(--serif);
-      letter-spacing: -0.045em;
+    .brand {
+      display: flex; align-items: center; gap: 8px; flex: none;
+      font-size: 18px; font-weight: 730; letter-spacing: -.045em;
     }
-
     .brand-mark {
-      position: relative;
-      display: grid;
-      width: 32px;
-      height: 32px;
-      place-items: center;
-      border-radius: 8px;
-      background: var(--accent);
+      display: grid; place-items: center; width: 26px; height: 26px;
+      border: 1px solid #a58dff; border-radius: 8px;
+      background: linear-gradient(145deg, #a588ff, #6647de);
+      box-shadow: inset 0 1px 0 #ffffff4f, 0 2px 8px #0e092c4d;
     }
-
     .brand-mark::before {
-      width: 16px;
-      height: 15px;
-      border: 1.5px solid #fff5ed;
-      border-top-width: 4px;
-      border-radius: 3px 3px 2px 2px;
-      content: "";
+      content: ""; width: 12px; height: 12px;
+      border: 2px solid #fff; border-radius: 3px;
+      background: linear-gradient(#fff, #fff) center top 2px / 100% 1px no-repeat;
     }
+    .workspace { padding-left: 14px; border-left: 1px solid #ffffff2b; color:#ded6f8; font-size: .8rem; line-height: 1.4; font-weight: 620; }
+    .memory { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 7px 11px; margin-left: auto; }
+    .memory .button { min-height: 34px; padding: 6px 9px; background: #493873; color: white; }
+    .memory .button:hover:not(:disabled) { background: #5b4792; }
+    .memory .status { color: #ded5f4; }
+    .memory .status[data-tone="error"] { color: #ffbebd; }
+    .memory .status[data-tone="success"] { color: #b5eccd; }
 
-    .brand-mark::after {
-      position: absolute;
-      right: 10px;
-      bottom: 8px;
-      width: 5px;
-      height: 7px;
-      border: 1px solid #fff5ed;
-      border-radius: 1px 1px 0 0;
-      content: "";
+    main {
+      width: min(100%, 1250px); margin-inline: auto; padding: 30px clamp(16px, 4vw, 47px) 30px;
     }
-
-    .workspace {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 6px 10px;
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      background: var(--surface);
-      font-size: 0.8rem;
-      white-space: nowrap;
-    }
-
-    .workspace strong { font-weight: 700; }
-
-    .workspace-type {
-      padding-left: 9px;
-      border-left: 1px solid var(--line);
-      color: var(--muted);
-    }
-
-    main { padding-block: 48px 60px; }
-
-    .intro {
-      position: relative;
-      padding-bottom: 23px;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 26px;
-    }
-
-    .intro::after {
-      position: absolute;
-      bottom: -1px;
-      left: 0;
-      width: 52px;
-      height: 2px;
-      background: var(--accent);
-      content: "";
-    }
-
-    h1, h2, .empty-title {
-      font-family: var(--serif);
-      font-weight: 600;
-      line-height: 1.14;
-      letter-spacing: -0.045em;
-    }
-
-    h1 { font-size: clamp(2.7rem, 5.4vw, 4.3rem); }
-    .intro p { margin-top: 10px; color: var(--muted); font-size: 1.05rem; }
-    h2 { font-size: clamp(1.65rem, 2.65vw, 2rem); }
-    h3 { font-size: 0.95rem; line-height: 1.35; }
+    h1 { font-size: clamp(1.72rem, 3.4vw, 2.32rem); letter-spacing: -.055em; line-height: 1.12; margin-bottom: 18px; }
 
     .desk {
-      display: grid;
-      grid-template-columns: minmax(0, 0.74fr) minmax(0, 1.26fr);
-      align-items: start;
-      gap: 22px;
+      display: grid; grid-template-columns: minmax(258px, .83fr) minmax(0, 1.17fr);
+      gap: clamp(14px, 2vw, 22px);
+      height: clamp(410px, calc(100dvh - 174px), 525px);
     }
-
-    .intake { display: grid; gap: 16px; min-width: 0; }
-
     .panel {
-      min-width: 0;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: var(--surface);
-      box-shadow: 0 6px 19px rgb(59 33 30 / 4%);
+      display: flex; flex-direction: column; min-width: 0; min-height: 0;
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+      box-shadow: 0 1px 2px #211a3d09, 0 14px 32px -21px #2a215a35;
+      overflow: hidden;
     }
-
-    .complaint { padding: 24px; }
-    .complaint h2 { margin-bottom: 19px; }
-
-    label {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 0.875rem;
-      font-weight: 650;
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex: none; min-height: 61px; padding: 12px 19px; border-bottom: 1px solid var(--line);
     }
-
-    textarea {
-      display: block;
-      width: 100%;
-      min-height: 120px;
-      padding: 12px 13px;
-      resize: vertical;
-      border: 1px solid #bfb0a6;
-      border-radius: 8px;
-      background: #fcf8f3;
-      color: var(--ink);
-      line-height: 1.5;
-    }
-
-    textarea::placeholder { color: var(--muted); }
-
+    .panel-head h2 { font-size: 1rem; letter-spacing: -.018em; line-height: 1.25; }
     .button {
-      display: inline-flex;
-      min-height: 44px;
-      justify-content: center;
-      align-items: center;
-      padding: 8px 14px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      transition: background-color 160ms ease, border-color 160ms ease;
+      min-height: 39px; padding: 8px 13px; border: 1px solid transparent; border-radius: 8px;
+      font-size: .82rem; font-weight: 680; line-height: 1.2;
+      transition: background-color .15s, box-shadow .15s;
     }
-
-    .button-primary { background: var(--accent); color: #fffaf6; }
+    .button-primary { background: var(--accent); color: #fff; box-shadow: 0 1px 2px #2a155326; }
     .button-primary:hover:not(:disabled) { background: var(--accent-dark); }
-
-    .complaint .button {
-      width: 100%;
-      margin-top: 12px;
+    .button-subtle { min-height: 30px; padding: 5px 8px; background: var(--tint); color: var(--accent-dark); white-space: nowrap; }
+    .button-subtle:hover:not(:disabled) { background: #e8e0ff; }
+    .complaint form { display: flex; flex: 1; flex-direction: column; gap: 13px; min-height: 0; padding: 18px 19px; }
+    textarea {
+      display: block; width: 100%; min-height: 76px; padding: 12px; resize: vertical;
+      border: 1px solid #dddaeb; border-radius: 10px; color: var(--ink); background: #fbfaff;
+      font-size: .94rem; line-height: 1.55;
     }
+    textarea::placeholder { color: #777488; }
+    textarea:focus { border-color: #8b72ec; outline: 2px solid #a68cf267; outline-offset: 1px; }
+    #ticket { flex: 1; resize: none; }
+    .compose-actions { display: flex; justify-content: flex-end; }
+    .status { color: var(--muted); font-size: .77rem; line-height: 1.35; }
+    .status:empty { display: none; }
+    .status[data-tone="error"] { color: #a12737; }
+    .status[data-tone="success"] { color: #146648; }
 
-    .status {
-      min-width: 0;
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 0.825rem;
-      overflow-wrap: anywhere;
+    .empty-result { display: grid; align-content: center; justify-items: center; gap: 13px; flex: 1; padding: 20px; }
+    .empty-result h3 { color: var(--muted); font-size: .85rem; font-weight: 580; text-align: center; }
+    .result-mark {
+      position: relative; display: grid; place-items: center; width: 104px; height: 83px;
+      background: radial-gradient(circle, #d8ccfd 1px, transparent 1.5px) center / 10px 10px;
+      mask-image: radial-gradient(ellipse at center, black 50%, transparent 76%);
     }
-
-    .status:empty { margin-top: 0; }
-    .status[data-tone="error"] { color: var(--accent-dark); font-weight: 650; }
-    .status[data-tone="success"] { color: var(--success); }
-
-    .memory {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 13px;
-      padding: 18px 20px;
-      border: 1px solid var(--plum);
-      border-radius: 13px;
-      background: var(--plum);
-      color: #fffbf7;
+    .result-mark::before {
+      content: ""; width: 42px; height: 38px; border: 1px solid #d7c8ff; border-radius: 9px;
+      background: #eee6ff; transform: translate(5px, -3px) rotate(10deg);
     }
-
-    .memory h2 { font-size: 1.25rem; letter-spacing: -0.025em; }
-    .memory p { margin-top: 3px; color: #ecdae3; font-size: 0.825rem; }
-    .memory .status { grid-column: 1 / -1; margin-top: -4px; }
-    .memory .status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
-    .memory .status[data-tone="error"] { color: #ffd0c5; }
-    .memory .status[data-tone="success"] { color: #ccebd6; }
-    .memory .button { border-color: #927581; background: #513b48; color: #fffbf7; white-space: nowrap; }
-    .memory .button:hover:not(:disabled) { border-color: #c29eae; background: #634858; }
-    .memory .button:focus-visible { outline-color: #fff1ee; }
-
-    .diagnosis { padding: 24px; }
-
-    .empty-result {
-      display: grid;
-      min-height: 287px;
-      align-content: center;
-      justify-items: center;
-      gap: 11px;
-      padding: 24px 16px;
-      border: 1px dashed #cfb6aa;
-      border-radius: 11px;
-      margin-top: 19px;
-      background:
-        repeating-linear-gradient(135deg, transparent 0 12px, rgb(151 82 60 / 4%) 12px 13px),
-        #faf0e9;
-      text-align: center;
+    .result-mark::after {
+      content: ""; position: absolute; width: 40px; height: 37px;
+      border: 1px solid #cbb8f9; border-radius: 8px;
+      background: linear-gradient(#9b7ce7, #9b7ce7) 9px 10px / 17px 2px no-repeat,
+                  linear-gradient(#c4afe9, #c4afe9) 9px 17px / 20px 2px no-repeat,
+                  linear-gradient(#c4afe9, #c4afe9) 9px 24px / 13px 2px no-repeat, #fbf8ff;
+      transform: translate(-3px, 4px) rotate(-8deg);
+      box-shadow: 0 4px 11px #5a398f25;
     }
-
-    .paper-stack {
-      position: relative;
-      width: 70px;
-      height: 72px;
-      margin-bottom: 6px;
-    }
-
-    .paper-stack::before, .paper-stack::after {
-      position: absolute;
-      width: 43px;
-      height: 56px;
-      border: 1px solid #b58c7c;
-      border-radius: 5px;
-      content: "";
-    }
-
-    .paper-stack::before {
-      top: 7px;
-      left: 20px;
-      background: #edcfc0;
-      transform: rotate(13deg);
-    }
-
-    .paper-stack::after {
-      top: 10px;
-      left: 9px;
-      background:
-        linear-gradient(var(--accent), var(--accent)) 9px 12px / 12px 3px no-repeat,
-        linear-gradient(#d3a99b, #d3a99b) 9px 24px / 23px 1px no-repeat,
-        linear-gradient(#d3a99b, #d3a99b) 9px 31px / 21px 1px no-repeat,
-        linear-gradient(#d3a99b, #d3a99b) 9px 38px / 16px 1px no-repeat,
-        var(--surface);
-      box-shadow: 0 4px 7px rgb(94 48 36 / 8%);
-      transform: rotate(-9deg);
-    }
-
-    .empty-title { font-size: 1.45rem; }
-    .empty-result p { max-width: 32ch; color: var(--muted); font-size: 0.875rem; }
-
     .severity {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: fit-content;
-      max-width: 100%;
-      padding: 6px 10px;
-      border: 1px solid #d7b8aa;
-      border-radius: 6px;
-      margin-top: 19px;
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-      font-size: 0.85rem;
-      overflow-wrap: anywhere;
+      display: inline-flex; align-items: center; gap: 5px; max-width: 54%;
+      border-radius: 999px; padding: 4px 8px; background: var(--tint); color: #5535ab;
+      font-size: .73rem; font-weight: 690; line-height: 1.3; overflow-wrap: anywhere;
     }
-
-    .severity[data-level="low"] {
-      border-color: #b7cebe;
-      background: #edf5ed;
-      color: var(--success);
-    }
-
-    .severity[data-level="medium"] {
-      border-color: #d8c199;
-      background: #faf1db;
-      color: #6a4c1a;
-    }
-
-    .severity span { font-size: 0.75rem; font-weight: 600; }
-
-    .finding {
-      padding-block: 14px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .finding p, .finding ul {
-      margin: 5px 0 0;
-      color: var(--muted);
-      font-size: 0.925rem;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-      white-space: pre-wrap;
-    }
-
-    .finding ul { padding-left: 20px; }
-    .finding li + li { margin-top: 4px; }
-
-    .raw-memory { border-bottom: 1px solid var(--line); }
-    .raw-memory summary {
-      padding-block: 12px;
-      border-radius: 3px;
-      color: var(--accent-dark);
-      cursor: pointer;
-      font-size: 0.875rem;
-      font-weight: 700;
-    }
-
+    .severity[data-level="high"], .severity[data-level="critical"] { background: #fbe9f0; color: #9a234c; }
+    .severity[data-level="medium"] { background: #fff2d8; color: #794b08; }
+    .severity[data-level="low"] { background: #e4f5ed; color: #136446; }
+    .severity[data-level="info"] { background: #e7efff; color: #2955a1; }
+    #result { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+    .findings { flex: 1; min-height: 0; overflow: auto; padding: 2px 19px 12px; }
+    .finding { padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .finding h3 { margin-bottom: 5px; font-size: .81rem; font-weight: 710; }
+    .finding p, .finding ul { margin: 0; color: var(--muted); font-size: .93rem; line-height: 1.53; white-space: pre-line; overflow-wrap: anywhere; }
+    .finding ul { padding-left: 19px; }
+    .raw-memory { margin-top: 11px; }
+    summary { cursor: pointer; color: var(--accent-dark); font-size: .82rem; font-weight: 670; }
     .raw-memory pre {
-      max-height: 19rem;
-      padding: 12px;
-      overflow: auto;
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      margin: 0 0 13px;
-      background: #f7f2ed;
-      font: 0.825rem/1.55 var(--mono);
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
+      max-height: 14rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+      margin: 10px 0 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px;
+      background: #f7f6fc; color: var(--ink); font-size: .74rem; line-height: 1.5;
     }
+    .resolution { flex: none; max-height: 48%; overflow: auto; padding: 11px 19px; border-top: 1px solid var(--line); background: #fbfaff; }
+    .resolution form { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; padding-top: 10px; }
+    .resolution textarea { flex: 1 0 100%; font-size: .85rem; resize: vertical; max-height: 140px; }
+    .resolution .status { padding-block: 5px; }
 
-    .resolution { padding-top: 17px; }
-    .resolution textarea { min-height: 88px; }
-    .resolution .button { margin-top: 10px; }
-
-    @media (max-width: 850px) {
-      .desk { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
-      .memory { padding: 16px; }
+    @media (max-width: 790px) {
+      .panel-head, .complaint form, .findings, .resolution { padding-inline: 13px; }
     }
-
-    @media (max-width: 680px) {
-      .frame { width: calc(100% - 32px); }
-      .topbar-inner { min-height: 64px; gap: 8px; }
-      .wordmark { gap: 7px; font-size: 1.4rem; }
-      .brand-mark { width: 28px; height: 28px; }
-      .brand-mark::after { bottom: 6px; right: 8px; }
-      .workspace { gap: 5px; padding-inline: 6px; font-size: 0.7rem; }
-      .workspace-type { padding-left: 5px; }
-      main { padding-block: 32px 42px; }
-      .intro { margin-bottom: 18px; }
-      .intro p { font-size: 0.95rem; }
-      .desk { grid-template-columns: 1fr; gap: 16px; }
-      .complaint, .diagnosis { padding: 18px; }
-      .empty-result { min-height: 218px; }
+    @media (max-width: 620px) {
+      .topbar-inner { padding: 8px 12px; gap: 8px; min-height: 51px; }
+      .brand { font-size: 16px; }
+      .brand-mark { width: 23px; height: 23px; }
+      .memory .status { flex: 0 0 100%; text-align: right; font-size: .7rem; max-width: 175px; }
+      main { padding: 20px 12px 24px; }
+      .desk { grid-template-columns: minmax(0, 1fr); height: auto; }
+      .complaint { min-height: 252px; }
+      .diagnosis { min-height: 207px; }
+      .empty-result { min-height: 138px; }
+      .findings, .resolution { max-height: none; overflow: visible; }
+      .panel-head { min-height: 51px; }
+      #ticket { min-height: 105px; }
     }
-
-    @media (max-width: 380px) {
-      .workspace { flex-direction: column; align-items: flex-start; gap: 0; padding-inline: 8px; }
-      .workspace-type { padding-left: 0; border-left: 0; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; }
-    }
+    @media (max-width: 440px) { .workspace { display: none; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
   </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to incident desk</a>
   <header class="topbar">
-    <div class="frame topbar-inner">
-      <span class="wordmark"><span class="brand-mark" aria-hidden="true"></span>Shopkeeper</span>
-      <div class="workspace"><strong>BloomBox</strong><span class="workspace-type">Sample workspace</span></div>
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Shopkeeper</div>
+      <span class="workspace">BloomBox</span>
+      <div class="memory">
+        <p id="seed-status" class="status" role="status"></p>
+        <button id="seed-button" class="button" type="button">Load sample memory</button>
+      </div>
     </div>
   </header>
 
-  <main class="frame" id="main" tabindex="-1">
-    <div class="intro">
-      <h1>Incident desk</h1>
-      <p>Understand customer complaints with help from your store’s memory.</p>
-    </div>
-
+  <main id="main" tabindex="-1">
+    <h1>Incident desk</h1>
     <div class="desk">
-      <div class="intake">
-        <section class="panel complaint" aria-labelledby="complaint-heading">
+      <section class="panel complaint" aria-labelledby="complaint-heading">
+        <header class="panel-head">
           <h2 id="complaint-heading">Customer complaint</h2>
-          <form id="diagnose-form">
-            <label for="ticket">What did the customer report?</label>
-            <textarea id="ticket" name="ticket" maxlength="4000" required>A customer says her order page showed someone else’s order and delivery address. What happened and what should we do?</textarea>
-            <button id="diagnose-button" class="button button-primary" type="submit">Diagnose complaint</button>
-          </form>
+          <button id="sample-button" class="button button-subtle" type="button">Use sample</button>
+        </header>
+        <form id="diagnose-form">
+          <textarea id="ticket" name="ticket" aria-labelledby="complaint-heading" placeholder="Paste a customer complaint…" maxlength="4000" required></textarea>
           <p id="diagnose-status" class="status" role="status"></p>
-        </section>
-
-        <section class="memory" aria-labelledby="memory-heading">
-          <div>
-            <h2 id="memory-heading">Store memory</h2>
-            <p>Code, rules, and past incidents</p>
+          <div class="compose-actions">
+            <button id="diagnose-button" class="button button-primary" type="submit">Diagnose complaint</button>
           </div>
-          <button id="seed-button" class="button" type="button">Seed memory</button>
-          <p id="seed-status" class="status" role="status"></p>
-        </section>
-      </div>
+        </form>
+      </section>
 
       <section class="panel diagnosis" aria-labelledby="diagnosis-heading">
-        <h2 id="diagnosis-heading" tabindex="-1">Diagnosis</h2>
+        <header class="panel-head">
+          <h2 id="diagnosis-heading" tabindex="-1">Diagnosis</h2>
+          <span class="severity" id="severity" hidden></span>
+        </header>
         <div class="empty-result" id="empty-result">
-          <div class="paper-stack" aria-hidden="true"></div>
-          <h3 class="empty-title" id="empty-title">No diagnosis yet</h3>
-          <p id="empty-description">Run a diagnosis to see what happened and what to do next.</p>
+          <div class="result-mark" aria-hidden="true"></div>
+          <h3 id="empty-title">No diagnosis yet</h3>
         </div>
 
         <div id="result" hidden>
-          <p class="severity" id="severity"><span>Severity</span><strong id="severity-value"></strong></p>
-          <div class="finding">
-            <h3>What happened</h3>
-            <div id="what-happened"></div>
+          <div class="findings" tabindex="0" aria-label="Diagnosis details">
+            <div class="finding"><h3>What happened</h3><div id="what-happened"></div></div>
+            <div class="finding"><h3>Evidence</h3><div id="evidence"></div></div>
+            <div class="finding"><h3>Recommended fix</h3><div id="fix"></div></div>
+            <div class="finding"><h3>How to verify</h3><div id="verify"></div></div>
+            <details class="raw-memory" id="raw-memory">
+              <summary>View retrieved memory</summary>
+              <pre id="raw-memory-value" tabindex="0" aria-label="Retrieved memory"></pre>
+            </details>
           </div>
-          <div class="finding">
-            <h3>Evidence from store memory</h3>
-            <div id="evidence"></div>
-          </div>
-          <div class="finding">
-            <h3>How to fix it</h3>
-            <div id="fix"></div>
-          </div>
-          <div class="finding">
-            <h3>How to verify the fix</h3>
-            <div id="verify"></div>
-          </div>
-          <details class="raw-memory" id="raw-memory">
-            <summary>Raw Cognee memory</summary>
-            <pre id="raw-memory-value" tabindex="0" aria-label="Retrieved memory"></pre>
-          </details>
 
-          <div class="resolution">
+          <details class="resolution" id="resolution-panel">
+            <summary>Record resolution</summary>
             <form id="resolve-form">
-              <label for="outcome">Resolution outcome</label>
-              <textarea id="outcome" name="outcome" maxlength="2000" placeholder="Describe what changed and how you verified the fix." required disabled></textarea>
+              <textarea id="outcome" name="outcome" aria-label="Resolution outcome" maxlength="2000" placeholder="Describe what changed and how you verified it…" required disabled></textarea>
               <button id="resolve-button" class="button button-primary" type="submit" disabled>Mark resolved</button>
             </form>
             <p id="resolve-status" class="status" role="status"></p>
-          </div>
+          </details>
         </div>
       </section>
     </div>
@@ -508,13 +258,14 @@
   <script>
     const ticket = document.getElementById("ticket");
     const outcome = document.getElementById("outcome");
+    const sampleButton = document.getElementById("sample-button");
     const diagnosisHeading = document.getElementById("diagnosis-heading");
     const emptyResult = document.getElementById("empty-result");
     const emptyTitle = document.getElementById("empty-title");
-    const emptyDescription = document.getElementById("empty-description");
     const result = document.getElementById("result");
     const severity = document.getElementById("severity");
-    const severityValue = document.getElementById("severity-value");
+    const resolutionPanel = document.getElementById("resolution-panel");
+    const findingList = document.querySelector(".findings");
     const rawMemory = document.getElementById("raw-memory");
     const rawMemoryValue = document.getElementById("raw-memory-value");
     const findings = new Map([
@@ -529,15 +280,15 @@
         button: document.getElementById("diagnose-button"),
         status: document.getElementById("diagnose-status"),
         pending: "Diagnosing…",
-        progress: "Checking store memory.",
+        progress: "",
         error: "Couldn’t diagnose the complaint. Try again.",
       },
       seed: {
         button: document.getElementById("seed-button"),
         status: document.getElementById("seed-status"),
-        pending: "Seeding…",
-        progress: "Loading the sample store’s memory.",
-        error: "Couldn’t seed store memory. Try again.",
+        pending: "Loading memory…",
+        progress: "",
+        error: "Couldn’t load memory. Try again.",
       },
       resolve: {
         button: document.getElementById("resolve-button"),
@@ -562,6 +313,7 @@
       actions.diagnose.button.disabled = busy;
       actions.seed.button.disabled = busy;
       actions.resolve.button.disabled = busy || !diagnosedTicket || resolutionSaved;
+      sampleButton.disabled = busy;
       ticket.readOnly = activeAction === "diagnose";
       outcome.disabled = !diagnosedTicket;
       outcome.readOnly = busy || resolutionSaved;
@@ -577,7 +329,7 @@
       });
       if (!response.ok) {
         const message = action === "diagnose" && response.status === 503
-          ? "Store memory didn’t have enough evidence. Seed memory, then try again."
+          ? "No matching evidence. Load sample memory and try again."
           : actions[action].error;
         return { error: message };
       }
@@ -592,10 +344,7 @@
       activeAction = action;
       control.button.textContent = control.pending;
       status(action, control.progress);
-      if (action === "diagnose" && result.hidden) {
-        emptyTitle.textContent = "Checking store memory";
-        emptyDescription.textContent = "Looking for evidence related to the complaint.";
-      }
+      if (action === "diagnose" && result.hidden) emptyTitle.textContent = "Checking store memory…";
       updateControls();
 
       let succeeded = false;
@@ -614,10 +363,7 @@
         activeAction = "";
         control.button.textContent = originalLabel;
         updateControls();
-        if (action === "diagnose") {
-          emptyTitle.textContent = "No diagnosis yet";
-          emptyDescription.textContent = "Run a diagnosis to see what happened and what to do next.";
-        }
+        if (action === "diagnose") emptyTitle.textContent = "No diagnosis yet";
         if (document.activeElement === document.body) {
           if (succeeded && action === "diagnose") {
             diagnosisHeading.focus();
@@ -656,8 +402,10 @@
         if (!isText(value) && !(Array.isArray(value) && value.length && value.every(isText))) return false;
       }
 
-      severity.dataset.level = data.severity.trim().toLowerCase();
-      severityValue.textContent = data.severity;
+      const level = data.severity.trim().match(/^(critical|high|medium|low|info)\b/i)?.[0].toLowerCase();
+      severity.dataset.level = level ?? "";
+      severity.textContent = level ? level[0].toUpperCase() + level.slice(1) + " severity" : "Severity unclear";
+      severity.hidden = false;
       for (const [field, container] of findings) renderFinding(container, data[field]);
       rawMemoryValue.textContent = data.memory_evidence_raw;
       rawMemory.open = false;
@@ -665,12 +413,13 @@
       if (diagnosedTicket !== submittedTicket) {
         outcome.value = "";
         resolutionSaved = false;
+        resolutionPanel.open = false;
         status("resolve", "");
       }
       diagnosedTicket = submittedTicket;
       emptyResult.hidden = true;
       result.hidden = false;
-      status("diagnose", "Diagnosis ready.", "success");
+      findingList.scrollTop = 0;
       return true;
     }
 
@@ -688,6 +437,12 @@
       });
     }
 
+    sampleButton.addEventListener("click", () => {
+      ticket.value = "A customer says her order page showed someone else’s order and delivery address. What happened?";
+      ticket.dispatchEvent(new Event("input"));
+      ticket.focus();
+    });
+
     document.getElementById("diagnose-form").addEventListener("submit", (event) => {
       event.preventDefault();
       if (activeAction) return;
@@ -698,7 +453,7 @@
     actions.seed.button.addEventListener("click", () => {
       perform("seed", null, (data) => {
         if (data?.ok !== true || !Array.isArray(data.datasets)) return false;
-        status("seed", "Sample memory is ready.", "success");
+        status("seed", "Sample memory loaded.", "success");
         return true;
       });
     });

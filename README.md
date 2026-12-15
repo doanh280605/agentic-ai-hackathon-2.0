@@ -15,11 +15,11 @@ cp -n .env.example .env
 .venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-Before starting Uvicorn, set `OPENAI_API_KEY` and `LLM_API_KEY` in the ignored `.env` using the team’s OpenAI key. Open [localhost:8000](http://127.0.0.1:8000), seed memory once, then diagnose the sample complaint. Use synthetic information only.
+Before starting Uvicorn, set `OPENAI_API_KEY` and `LLM_API_KEY` in the ignored `.env` using the team’s OpenAI key. Open [localhost:8000](http://127.0.0.1:8000), click **Load sample memory** once, then **Use sample** and **Diagnose complaint**. Use synthetic information only.
 
 ## Memory flow
 
-- **Seed memory** loads the fictional store reference and codebase map, business rules, and incident history into the `codebase_map`, `business_rules`, and `incident_history` datasets.
+- **Load sample memory** loads the fictional store reference and codebase map, business rules, and incident history into the `codebase_map`, `business_rules`, and `incident_history` datasets.
 - **Diagnose complaint** retrieves graph context from Cognee and uses it to ground an OpenAI diagnosis. The dashboard displays the retrieved context alongside the answer.
 - **Mark resolved** indexes the owner’s reported outcome in the incident history. Start a fresh session with the same `.cognee_data` and `.cognee_system` folders to verify it was retained.
 

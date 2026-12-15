@@ -1,0 +1,83 @@
+Skip to incident desk
+Shopkeeper
+BloomBox
+Sample workspace
+Incident desk
+Customer complaint
+
+Use sample
+
+A BloomBox shopper reports that one product’s displayed price is 100× higher than expected, while the checkout total is correct. Use the verified Entire evidence linked to this incident to identify the exact calculation that changed, the file and commit that introduced it, and why checkout was unaffected. Include the checkpoint ID, the smallest fix, and one verification step. If you can’t verify an incident-specific checkpoint, say so and leave the cause unconfirmed.
+Diagnose complaint
+Store memory
+Load sample memory
+Diagnosis
+Expand
+Medium severity
+
+What happened
+The Sunshine Box storefront displayed $3,900 per week instead of $39. The demo change only affected displayed text, so checkout logic was untouched.
+
+Evidence
+Commit 6ec038c added Number(sunshinePrice.textContent) * 100 in sample_store/storefront.html. Entire checkpoint 01M9XX2RTGWZZT942KVJ93V8PG.
+
+Recommended fix
+Remove the multiplication by 100 from the display formatter.
+
+How to verify
+Reload the demo storefront and confirm Sunshine Box displays $39 per week and checkout is unchanged.
+
+View retrieved memory
+This demo diagnosis uses the Entire evidence below.
+Development evidence
+Verified in Entire · BloomBox Sunshine Box demo regression
+
+The demo commit added a multiplier to reproduce an inflated Sunshine Box display price. The change updates the storefront text and leaves checkout logic untouched.
+
+
+Checkpoint 01M9XX2RTGWZZT942KVJ93V8PG
+
+Open commit 6ec038c in Entire
+
+Record resolution
+Describe what changed and how you verified the fix.
+
+Mark resolved
+This is good, imagine I'm Maya now, I have my store front and I visit shop keeper.
+I realize that I paste in my incident and turns out there's too much information for me to understand. 
+I'm panicked so I don't find the experience intuitive. 
+
+And when I put in a resolution, I don't want to type it myself. I want to have the option for my agent to access and put in the responses on there. 
+Once it diagnoses along with the entire log. 
+
+what is your suggestion here. 
+
+Keep the scope minimal and plan step by step.
+
+---
+
+How would the Agent connect to this?
+
+---
+
+I don't want shopkeeper to drive the fixing. The fixing should still be done by the AI coding agent like codex in this case.
+
+---
+
+And then after the resolution is saved, I want every fixed resolution or major change to be saved into cognee is that happening already?
+
+---
+
+Cool make the changes one by one and have me verify it.
+
+---
+
+Pull up my storefront in another local host window.
+
+---
+
+Alright just go ahead and do all the things in the plan.
+
+---
+
+Just push this. It's alright right now .

@@ -1,0 +1,46 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XZYZEYSF8M5DYHYJQM223C",
+  "strategy": "manual-commit",
+  "branch": "feat/maya-triage",
+  "checkpoints_count": 8,
+  "files_touched": [
+    "app.py",
+    "dashboard.html",
+    "development_evidence.py",
+    "docs/demo.md",
+    "handoffs.py",
+    "shopkeeper_agent.py",
+    "sync_entire_to_cognee.py"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 84692,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 10943642,
+    "output_tokens": 34878,
+    "api_call_count": 71
+  },
+  "redaction": {
+    "replacements": 21,
+    "layers": {
+      "betterleaks": 18,
+      "connection_string": 8,
+      "credential_key": 0,
+      "credential_value": 7,
+      "credentialed_uri": 6,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

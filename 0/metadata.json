@@ -1,0 +1,56 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XZYZEYSF8M5DYHYJQM223C",
+  "session_id": "01a27bbd-8f01-7c32-985b-246d098673f8",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-15T23:17:51.714022Z",
+  "branch": "feat/maya-triage",
+  "checkpoints_count": 8,
+  "save_step_count": 3,
+  "files_touched": [
+    "app.py",
+    "dashboard.html",
+    "development_evidence.py",
+    "docs/demo.md",
+    "handoffs.py",
+    "shopkeeper_agent.py",
+    "sync_entire_to_cognee.py"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.2-sol",
+  "turn_id": "e88126147624",
+  "checkpoint_transcript_start": 777,
+  "transcript_lines_at_start": 777,
+  "compact_transcript_start": 226,
+  "token_usage": {
+    "input_tokens": 84692,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 10943642,
+    "output_tokens": 34878,
+    "api_call_count": 71
+  },
+  "session_token_usage": {
+    "input_tokens": 194897,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 17900966,
+    "output_tokens": 55954,
+    "api_call_count": 162
+  },
+  "redaction": {
+    "replacements": 21,
+    "layers": {
+      "betterleaks": 18,
+      "connection_string": 8,
+      "credential_key": 0,
+      "credential_value": 7,
+      "credentialed_uri": 6,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 13
+  }
+}

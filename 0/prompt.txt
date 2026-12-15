@@ -1,0 +1,251 @@
+## Hackathon Context
+
+We are participating in Agentic AI Hackathon 2.0, hosted
+by Devnovate at AWS Builder Loft in San Francisco.
+
+Theme: Agents With Memory
+Date: December 15, 2026
+Submission deadline: 4:30 PM PST
+
+The challenge is to build an AI agent whose capabilities
+meaningfully improve through persistent knowledge graph
+memory across independent sessions.
+
+Official problem statement:
+https://docs.google.com/document/d/REDACTED/edit
+
+## Sponsors and Technology Requirements
+
+### Cognee — Mandatory
+https://docs.cognee.ai/
+
+Cognee transforms information into a persistent knowledge
+graph and vector index.
+
+The organizers require:
+- At least two distinct information sources.
+- Actual runtime memory retrieval.
+- Persistent memory across application restarts.
+- Memory must be essential to the application, not merely
+  an additional feature.
+
+Bonus points for feedback-driven memory improvement,
+visible knowledge graphs, MCP integration, shared memory
+between agents, and domain-specific ontology.
+
+### Entire — Mandatory
+https://hack.entire.io/
+
+Entire tracks coding-agent sessions, prompts, decisions,
+and checkpoints associated with Git commits.
+
+The organizers require:
+- Repository connected to Entire.
+- Entire enabled before application development.
+- Coding-agent sessions and checkpoints recorded.
+- At least one actual development decision demonstrated
+  through an Entire checkpoint.
+
+Bonus points for ingesting an Entire checkpoint into
+Cognee so the application can explain its own development,
+or using Entire Trails and review agents.
+
+### Snyk — Security Bonus
+https://docs.snyk.io/
+
+Scan the repository for security vulnerabilities and
+resolve findings before submission.
+
+### Novita AI — Optional
+https://novita.ai/
+
+Provides AI inference infrastructure. We already have
+an OpenAI API key, so we can use OpenAI unless Novita
+provides a more suitable sponsor configuration.
+
+## Judging Criteria
+
+- Cognee integration: 25%
+- Technical execution: 25%
+- Real-world impact: 20%
+- Entire integration: 15%
+- Demo and storytelling: 10%
+- Security: 5%
+
+Working persistent memory and a reliable demonstration
+are more important than excessive features.
+
+## Our Project: Shopkeeper
+
+Shopkeeper is an AI business manager for small businesses,
+independent business owners, and solopreneurs without
+dedicated technical teams.
+
+### The Problem
+
+AI coding tools have made building websites and applications
+accessible to nontechnical people. However, maintaining
+those applications and managing the digital systems behind
+a business remains difficult.
+
+When something breaks, owners often cannot determine:
+
+- What happened?
+- How serious is it?
+- Why did it happen?
+- Has this happened before?
+- What should they do?
+- How can they verify that it is fixed?
+
+### Our Solution
+
+Build an AI business manager that develops persistent
+knowledge about each business.
+
+It remembers:
+- Business information and operational rules.
+- Websites, applications, and digital infrastructure.
+- Historical incidents and customer complaints.
+- Previous investigations, decisions, and resolutions.
+
+When a new issue arises, the agent retrieves relevant
+knowledge, investigates the problem, assesses its impact,
+provides evidence-backed recommendations, and remembers
+the outcome.
+
+The system becomes more useful as it learns about the
+business over time.
+
+### Target Audience
+
+- Restaurants
+- Retail and e-commerce businesses
+- Salons and barbershops
+- Local service businesses
+- Freelancers
+- Independent SaaS founders
+
+Do not limit the product to a flower shop. That is only
+one possible demonstration scenario.
+
+### Where We Fit Into the Hackathon
+
+Primary track: Open Innovation.
+
+Cognee is essential because the agent must remember each
+business's history, rules, systems, and previous incidents.
+
+Without persistent memory, every investigation starts
+from zero.
+
+Entire provides traceability for our application's
+development. We can additionally ingest a real Entire
+checkpoint into Cognee to demonstrate how the agent uses
+remembered engineering decisions.
+
+The broader startup vision is an AI business manager.
+Today's MVP focuses on business memory, incident
+investigation, and operational assistance.
+
+## Similar Products and Design References
+
+- https://foundable.com/
+  AI business management and autonomous activity.
+
+- https://durable.com/
+  Accessible software for small business owners.
+
+- https://sintra.ai/
+  Shared business knowledge and AI assistance.
+
+- https://vibraniumlabs.ai/
+  AI-powered incident investigation and resolution.
+
+Use these products as functional and visual references.
+Develop our own distinct interface.
+
+Prioritize the dashboard over the landing page.
+The interface should be simple enough for a nontechnical
+business owner to understand without engineering jargon.
+
+## Current Project Environment
+
+Repository:
+https://github.com/doanh280605/agentic-ai-hackathon-2.0
+
+Teammate handoff:
+~/Downloads/shopkeeper-handoff
+
+Entire and Cognee have been installed.
+An OpenAI API key has been obtained.
+
+Inspect the existing local repository and configuration
+to verify their actual state.
+
+## Your Task
+
+Read the teammate handoff thoroughly and understand the
+current project architecture, implementation status,
+division of responsibilities, and what my teammate
+expects me to build.
+
+The handoff and current repository are authoritative
+for implementation details.
+
+Gather all necessary documentation, resources, dependencies,
+and integration requirements before proposing a plan.
+
+Then determine:
+
+1. My exact responsibilities.
+2. Required features and acceptance criteria.
+3. Architecture and integration contracts.
+4. Required APIs, dependencies, and missing resources.
+5. Potential conflicts with my teammate's implementation.
+6. Testing strategy.
+7. End-to-end demonstration flow.
+
+Create an execution plan that divides my responsibilities
+into independent Codex sessions wherever possible.
+
+For each session, specify:
+- Task and objective.
+- Files or directories owned.
+- Dependencies.
+- Recommended available model.
+- Recommended reasoning effort.
+- Estimated duration.
+- Acceptance criteria.
+- Complete implementation prompt.
+
+Verify which models and reasoning efforts are available.
+Avoid overlapping assignments and unnecessary complexity.
+
+Do not start coding yet. Return the proposed execution
+plan and individual session prompts for my approval.
+
+Never expose API keys or confidential information in
+Git, prompts, logs, or Entire checkpoints.
+
+---
+
+Implement the plan.
+
+---
+
+dont really have the credit for 6.3 astra so dont use them for this hackathon 
+summarize again what are we gonna do, what each session do and do i have to create extra 2 session and then copy paste the prompt into those session to work on this? i own the api ke ybut havent create the env file so create that for me and then move the key ot the env file for me
+for the frontend builder, install all the github repo that list all the skills for frontend like 21st magic dev, shadcn, all the mcp and stuff, relating skills that we need for this hackathon install them first, like giving the agent all the tools it need before start coding else if we jump straight inot coding it will be messy 
+branch off to a new branch name match the work that we are wokring on but keep the name short and precise, not too long and messy 
+answer these before first before work on anything
+
+---
+
+also note down, like an md file that load into codex every time we start a new session, key discovery or what we notice from teh tool that we are using. for example: if we are using entire or cognee and we notice something, either like bugs, or inconvienient, bottleneck that they can imrpvoe, note all of that down into a file, dont be too long and lengthy just pretty short and rpecise, clear about what we notice and what we think can help so we can gain notice and acknowledgement from the sponsor 
+and my teammate just push, pull from github for me as well 
+
+and what you mean by 3 sessions is you can spawn 2 sub agent + the main session to work on this right? and you can also set the effort for each agent? which one is considerably better setup? 3 separate session that can sendmessage to thread = communicating with each other, or 1 agent that can ahndle sub agent and sessions? answer no code yet
+
+---
+
+sure start building then do you need any more help from me just let me know

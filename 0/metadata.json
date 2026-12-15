@@ -1,0 +1,53 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XXRS24YZ232AP90FHGPX0A",
+  "session_id": "01a27bbd-8f01-7c32-985b-246d098673f8",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-15T22:39:31.093595Z",
+  "branch": "fix/verified-price-triage",
+  "checkpoints_count": 3,
+  "save_step_count": 1,
+  "files_touched": [
+    "SPONSOR_NOTES.md",
+    "app.py",
+    "dashboard.html",
+    "development_evidence.py"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.2-sol",
+  "turn_id": "4e70b92c5ab7",
+  "checkpoint_transcript_start": 551,
+  "transcript_lines_at_start": 551,
+  "compact_transcript_start": 171,
+  "token_usage": {
+    "input_tokens": 17771,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3450209,
+    "output_tokens": 8307,
+    "api_call_count": 32
+  },
+  "session_token_usage": {
+    "input_tokens": 110205,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 6957324,
+    "output_tokens": 21076,
+    "api_call_count": 91
+  },
+  "redaction": {
+    "replacements": 14,
+    "layers": {
+      "betterleaks": 18,
+      "connection_string": 8,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 6,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 5
+  }
+}

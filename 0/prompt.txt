@@ -1,0 +1,51 @@
+do you want me to spawn a new codex session, make some fake , wrongfilly edit to the demo codebase to sjow that our stuff is wokring? and then we can triage the error
+so give me the prompt to intentionally damaget the code, and 1 message to the incident triage to exactly return what actually went wrong from the data from entire? what do you think about this?
+
+---
+
+Skip to incident desk
+Shopkeeper
+BloomBox
+Sample workspace
+Incident desk
+Customer complaint
+
+Use sample
+A BloomBox shopper reports that one product’s displayed price is 100× higher than expected, while the checkout total is correct. Use the verified Entire evidence linked to this incident to identify the exact calculation that changed, the file and commit that introduced it, and why checkout was unaffected. Include the checkpoint ID, the smallest fix, and one verification step. If you can’t verify an incident-specific checkpoint, say so and leave the cause unconfirmed.
+
+Diagnose complaint
+Store memory
+Load sample memory
+Diagnosis
+Expand
+High severity
+
+What happened
+A customer noticed a product's displayed price was significantly inflated compared to its expected value, although the checkout total was calculated correctly.
+
+Evidence
+The displayed price issue is linked to a recent system change affecting product pricing logic. However, the checkout process utilized a different calculation method, ensuring accuracy.
+
+Recommended fix
+The issue can be resolved by reverting the changes to the pricing logic in the last commit affecting the display calculations.
+
+How to verify
+To confirm the fix works, check the product price display after making the update to ensure it reflects the correct expected value.
+
+View retrieved memory
+[codebase_map] I could not find an answer to this in your memory.
+[business_rules] I could not find an answer to this in your memory.
+[incident_history] I could not find an answer to this in your memory.
+Development evidence
+Development evidence is unavailable.
+
+Record resolution
+Describe what changed and how you verified the fix.
+
+Mark resolved
+
+this is what displayed in the website tho what went wrong bruh? is it because we didint load the sample memory or what? what is this issue and why do they failed again
+
+---
+
+push to github for me in main so my teammate can work on his new idea

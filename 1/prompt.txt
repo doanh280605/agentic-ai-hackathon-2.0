@@ -1,0 +1,12 @@
+The images are all broken on the website. Just pull and put in some random flower assets. 
+
+And see and understand the entire flow.
+
+---
+
+[Image #1] lke teh demo feature before the update UI where are they now they are all gone
+
+---
+
+[Image #1] i meant the flow before the UI update, either yo ucan revert it all back to what we have before or keep the logic but the update UI? 
+we never had that stupid incident demo okay? it was pressing buy then no ziup code and thenit notify missing zip code so stripe doesnt allow payment or sth bruh this is some stupid update that you wipe all the key feature or deatil in the code

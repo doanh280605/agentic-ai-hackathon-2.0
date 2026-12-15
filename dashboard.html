@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:,">
+  <title>Shopkeeper | Incident desk</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192a24;
+      --muted: #51635a;
+      --canvas: #f1f5f0;
+      --paper: #fff;
+      --line: #dce5dc;
+      --mint: #e3f1e8;
+      --pine: #124c3b;
+      --deep: #103a2e;
+      --orange: #a33421;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      font-synthesis: none;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { min-height: 100dvh; margin: 0; background: var(--canvas); color: var(--ink); }
+    h1, h2, h3, p { margin: 0; }
+    button, textarea, select { font: inherit; }
+    button, summary { cursor: pointer; }
+    button:disabled { opacity: .54; cursor: default; }
+    :focus-visible { outline: 2px solid #328865; outline-offset: 3px; }
+    .frame { width: min(100% - 48px, 1200px); margin-inline: auto; }
+    .skip-link {
+      position: fixed; z-index: 6; top: 8px; left: 8px; transform: translateY(-150%);
+      padding: 8px 12px; border-radius: 7px; background: var(--paper); color: var(--pine);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 3; background: #ffffffed;
+      border-bottom: 1px solid var(--line); backdrop-filter: blur(14px);
+    }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 59px; }
+    .wordmark { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 760; letter-spacing: -.055em; }
+    .brand-mark {
+      position: relative; width: 26px; height: 26px; border-radius: 7px; background: var(--pine);
+    }
+    .brand-mark::before, .brand-mark::after {
+      position: absolute; left: 7px; right: 7px; height: 6px; border: 1px solid #d8f3e1; border-radius: 2px; content: "";
+    }
+    .brand-mark::before { top: 6px; background: #a8d9b785; }
+    .brand-mark::after { top: 13px; }
+    .workspace {
+      display: flex; align-items: center; gap: 8px; padding: 5px 9px;
+      border: 1px solid var(--line); border-radius: 7px; background: #f8faf6;
+      font-size: .78rem;
+    }
+    .workspace-type { color: var(--muted); border-left: 1px solid var(--line); padding-left: 8px; }
+
+    main.frame { padding-block: 25px 36px; scroll-margin-top: 68px; }
+    .intro {
+      position: relative; display: flex; align-items: flex-end; min-height: 96px; margin-bottom: 18px; padding: 19px 22px;
+      overflow: hidden; isolation: isolate; border: 1px solid #244e3e; border-radius: 13px;
+      color: #f1faf3; background: #173c30;
+    }
+    .intro::after {
+      position: absolute; z-index: -1; inset: 0 0 0 42%; content: "";
+      background:
+        repeating-linear-gradient(90deg, #a4d5b328 0 1px, transparent 1px 24px),
+        repeating-linear-gradient(0deg, #a4d5b328 0 1px, transparent 1px 24px),
+        radial-gradient(ellipse at right center, #43805d, transparent 74%);
+      mask-image: linear-gradient(90deg, transparent, #000 85%);
+    }
+    h1 { font-size: clamp(1.75rem, 3.7vw, 2.48rem); letter-spacing: -.052em; line-height: 1.08; }
+    h2 { font-size: 1.04rem; letter-spacing: -.022em; }
+    h3 { font-size: .86rem; line-height: 1.4; }
+
+    .desk { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); align-items: start; gap: 16px; }
+    .intake { display: grid; gap: 12px; min-width: 0; }
+    @media (min-width: 701px) {
+      .desk:has(.empty-result:not([hidden])) { align-items: stretch; }
+      .desk:has(.empty-result:not([hidden])) .intake { grid-template-rows: 1fr auto; }
+      .diagnosis:has(.empty-result:not([hidden])) { display: flex; flex-direction: column; }
+      .empty-result { flex: 1; }
+    }
+    .panel {
+      min-width: 0; border: 1px solid var(--line); border-radius: 12px;
+      box-shadow: 0 2px 2px #122d2008, 0 10px 23px -19px #0f37243f; background: var(--paper);
+    }
+    .complaint, .diagnosis { padding: 17px 18px; }
+    .complaint-heading, .diagnosis-head {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .diagnosis-head { min-height: 30px; }
+
+    textarea {
+      display: block; width: 100%; min-height: 125px; padding: 11px 12px; resize: vertical;
+      border: 1px solid #cddacf; border-radius: 8px; background: #f9fbf7; color: var(--ink);
+      font-size: .92rem; line-height: 1.52;
+    }
+    textarea::placeholder { color: var(--muted); }
+    textarea:focus { border-color: #689a7c; outline: 2px solid #93c1a78a; outline-offset: 1px; }
+    .complaint form .button { width: 100%; margin-top: 10px; }
+    .button {
+      min-height: 36px; padding: 6px 10px; border: 1px solid transparent; border-radius: 7px;
+      font-size: .8rem; font-weight: 690; line-height: 1.2;
+      transition: background-color .15s;
+    }
+    .button-primary { background: var(--pine); color: white; }
+    .button-primary:hover:not(:disabled) { background: var(--deep); }
+    .button-subtle { min-height: 30px; background: var(--mint); color: var(--pine); }
+    .button-subtle:hover:not(:disabled) { background: #d3eadc; }
+    .sample-picker { max-width: 100%; border: 1px solid #cbded0; cursor: pointer; }
+    .status { margin-top: 7px; color: var(--muted); font-size: .78rem; line-height: 1.4; overflow-wrap: anywhere; }
+    .status:empty { margin: 0; }
+    .status[data-tone="error"] { color: var(--orange); }
+    .status[data-tone="success"] { color: var(--pine); }
+    .memory {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 7px;
+      padding: 12px; border: 1px solid #cbded0; border-radius: 10px; background: #e6f0e6;
+    }
+    .memory h2 { font-size: .82rem; display: flex; align-items: center; gap: 6px; }
+    .memory h2::before {
+      content: ""; width: 7px; height: 7px; border-radius: 50%; background: #527e5e;
+      box-shadow: 0 0 0 3px #527e5e24;
+    }
+    .memory .status { grid-column: 1 / -1; margin: 0; }
+    .memory .status:empty { display: none; }
+    .memory .button { border-color: #bfd5c4; background: #f9fdf8; color: var(--pine); }
+    .memory .button:hover:not(:disabled) { background: var(--paper); border-color: #86a88d; }
+
+    .empty-result {
+      display: grid; align-content: center; justify-items: center; gap: 9px; min-height: 197px; padding: 14px;
+      border-radius: 9px; background: radial-gradient(ellipse at center, #e8f3e9 0%, #f6faf5 63%);
+    }
+    .empty-title { color: var(--muted); font-weight: 590; }
+    .paper-stack {
+      position: relative; width: 76px; height: 57px;
+      background: radial-gradient(circle, #93bfa4 1px, transparent 1.5px) center / 8px 8px;
+      mask-image: radial-gradient(ellipse, #000 58%, transparent 80%);
+    }
+    .paper-stack::before, .paper-stack::after {
+      position: absolute; top: 10px; width: 29px; height: 36px;
+      border: 1px solid #9ebea7; border-radius: 5px; content: "";
+    }
+    .paper-stack::before { left: 29px; transform: rotate(13deg); background: #d8ece0; }
+    .paper-stack::after {
+      left: 20px; transform: rotate(-8deg);
+      background: repeating-linear-gradient(#62947c 0 1px, transparent 1px 6px) 5px 8px / 15px 18px no-repeat, #fbfefb;
+    }
+    .severity {
+      width: fit-content; padding: 3px 7px; border: 1px solid #cbded0; border-radius: 999px;
+      background: var(--mint); color: var(--pine); font-size: .73rem; font-weight: 730;
+    }
+    .severity[data-level="high"], .severity[data-level="critical"] { border-color: #f1d6ca; background: #fdf0e9; color: var(--orange); }
+    .severity[data-level="medium"] { border-color: #ecd9af; background: #fff6e0; color: #795009; }
+    .findings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+    .finding { padding-block: 11px; border-bottom: 1px solid var(--line); min-width: 0; }
+    .finding p, .finding ul {
+      margin: 4px 0 0; color: var(--muted); font-size: .91rem; line-height: 1.53;
+      white-space: pre-line; overflow-wrap: anywhere;
+    }
+    .finding ul { padding-left: 18px; }
+    .finding-summary, .finding-evidence, .raw-memory { grid-column: 1 / -1; }
+    .finding-summary p { color: var(--ink); font-size: 1rem; }
+    details summary { color: var(--pine); font-size: .82rem; font-weight: 700; padding-block: 10px; }
+    .raw-memory pre {
+      max-height: 26rem; overflow: auto; margin: 0 0 10px; padding: 10px; border: 1px solid var(--line);
+      border-radius: 7px; background: #f5f8f3; white-space: pre-wrap; overflow-wrap: anywhere;
+      font: .79rem/1.55 ui-monospace, monospace;
+    }
+    .resolution { border-top: 1px solid var(--line); }
+    .resolution textarea { min-height: 86px; }
+    .resolution .button { margin-top: 8px; }
+
+    #expanded-diagnosis {
+      width: min(calc(100% - 24px), 850px); max-height: calc(100dvh - 30px);
+      border: 1px solid var(--line); border-radius: 13px; padding: 0 18px 15px; background: var(--paper); color: var(--ink);
+      box-shadow: 0 16px 70px #0b211d46;
+    }
+    #expanded-diagnosis::backdrop { background: #1427207a; backdrop-filter: blur(3px); }
+    .expanded-head {
+      position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 9px;
+      padding-block: 12px; margin-bottom: 9px; border-bottom: 1px solid var(--line); background: var(--paper);
+    }
+    body:has(#expanded-diagnosis[open]) { overflow: hidden; }
+    @media (max-width: 700px) {
+      .frame { width: calc(100% - 24px); }
+      main.frame { padding-top: 18px; }
+      .intro { min-height: 73px; padding: 15px; }
+      .desk { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+      .complaint, .diagnosis { padding: 12px; }
+      .empty-result { min-height: 133px; }
+      .workspace-type { display: none; }
+    }
+    @media (max-width: 420px) { .findings { grid-template-columns: minmax(0, 1fr); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to incident desk</a>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <span class="wordmark"><span class="brand-mark" aria-hidden="true"></span>Shopkeeper</span>
+      <div class="workspace"><strong>BloomBox</strong><span class="workspace-type">Sample workspace</span></div>
+    </div>
+  </header>
+
+  <main class="frame" id="main" tabindex="-1">
+    <div class="intro">
+      <h1>Incident desk</h1>
+    </div>
+
+    <div class="desk">
+      <div class="intake">
+        <section class="panel complaint" aria-labelledby="complaint-heading">
+          <div class="complaint-heading">
+            <h2 id="complaint-heading">Customer complaint</h2>
+            <select id="sample-picker" class="button button-subtle sample-picker" aria-label="Use sample">
+              <option value="">Use sample</option>
+              <option value="privacy">Order privacy</option>
+              <option value="checkout">Checkout decline</option>
+              <option value="crm">Missing contacts</option>
+              <option value="payment">Unconfirmed payment</option>
+            </select>
+          </div>
+          <form id="diagnose-form">
+            <textarea id="ticket" name="ticket" aria-labelledby="complaint-heading" maxlength="4000" placeholder="Paste a customer complaint…" required></textarea>
+            <button id="diagnose-button" class="button button-primary" type="submit">Diagnose complaint</button>
+          </form>
+          <p id="diagnose-status" class="status" role="status"></p>
+        </section>
+
+        <section class="memory" aria-labelledby="memory-heading">
+          <div>
+            <h2 id="memory-heading">Store memory</h2>
+          </div>
+          <button id="seed-button" class="button" type="button">Load sample memory</button>
+          <p id="seed-status" class="status" role="status"></p>
+        </section>
+      </div>
+
+      <section class="panel diagnosis" aria-labelledby="diagnosis-heading">
+        <header class="diagnosis-head">
+          <h2 id="diagnosis-heading" tabindex="-1">Diagnosis</h2>
+          <button id="expand-diagnosis" class="button button-subtle" type="button" aria-haspopup="dialog" hidden>Expand</button>
+        </header>
+        <div class="empty-result" id="empty-result">
+          <div class="paper-stack" aria-hidden="true"></div>
+          <h3 class="empty-title" id="empty-title">No diagnosis yet</h3>
+        </div>
+
+        <div id="result-location" hidden></div>
+        <div id="result" hidden>
+          <p class="severity" id="severity"></p>
+          <div class="findings">
+            <div class="finding finding-summary">
+              <h3>What happened</h3>
+              <div id="what-happened"></div>
+            </div>
+            <div class="finding finding-evidence">
+              <h3>Evidence</h3>
+              <div id="evidence"></div>
+            </div>
+            <div class="finding">
+              <h3>Recommended fix</h3>
+              <div id="fix"></div>
+            </div>
+            <div class="finding">
+              <h3>How to verify</h3>
+              <div id="verify"></div>
+            </div>
+            <details class="raw-memory" id="raw-memory">
+              <summary>View retrieved memory</summary>
+              <pre id="raw-memory-value" tabindex="0" aria-label="Retrieved memory"></pre>
+            </details>
+          </div>
+
+          <details class="resolution" id="resolution-panel">
+            <summary>Record resolution</summary>
+            <form id="resolve-form">
+              <textarea id="outcome" name="outcome" aria-label="Resolution outcome" maxlength="2000" placeholder="Describe what changed and how you verified the fix." required disabled></textarea>
+              <button id="resolve-button" class="button button-primary" type="submit" disabled>Mark resolved</button>
+            </form>
+            <p id="resolve-status" class="status" role="status"></p>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="expanded-diagnosis" aria-labelledby="expanded-title">
+    <header class="expanded-head">
+      <h2 id="expanded-title">Diagnosis</h2>
+      <form method="dialog"><button class="button button-subtle" type="submit" autofocus>Back to desk</button></form>
+    </header>
+  </dialog>
+
+  <script>
+    const ticket = document.getElementById("ticket");
+    const outcome = document.getElementById("outcome");
+    const samplePicker = document.getElementById("sample-picker");
+    const diagnosisHeading = document.getElementById("diagnosis-heading");
+    const emptyResult = document.getElementById("empty-result");
+    const emptyTitle = document.getElementById("empty-title");
+    const result = document.getElementById("result");
+    const resultLocation = document.getElementById("result-location");
+    const expandButton = document.getElementById("expand-diagnosis");
+    const expandedDiagnosis = document.getElementById("expanded-diagnosis");
+    const severity = document.getElementById("severity");
+    const resolutionPanel = document.getElementById("resolution-panel");
+    const rawMemory = document.getElementById("raw-memory");
+    const rawMemoryValue = document.getElementById("raw-memory-value");
+    const findings = new Map([
+      ["what_happened", document.getElementById("what-happened")],
+      ["evidence", document.getElementById("evidence")],
+      ["fix", document.getElementById("fix")],
+      ["verify", document.getElementById("verify")],
+    ]);
+
+    const actions = {
+      diagnose: {
+        button: document.getElementById("diagnose-button"),
+        status: document.getElementById("diagnose-status"),
+        pending: "Diagnosing…",
+        progress: "",
+        error: "Couldn’t diagnose the complaint. Try again.",
+      },
+      seed: {
+        button: document.getElementById("seed-button"),
+        status: document.getElementById("seed-status"),
+        pending: "Loading memory…",
+        progress: "",
+        error: "Couldn’t load memory. Try again.",
+      },
+      resolve: {
+        button: document.getElementById("resolve-button"),
+        status: document.getElementById("resolve-status"),
+        pending: "Saving…",
+        progress: "Saving the resolution to store memory.",
+        error: "Couldn’t save the resolution. Try again.",
+      },
+    };
+
+    let activeAction = "";
+    let diagnosedTicket = "";
+    let resolutionSaved = false;
+
+    function status(action, message, tone = "") {
+      actions[action].status.dataset.tone = tone;
+      actions[action].status.textContent = message;
+    }
+
+    function updateControls() {
+      const busy = activeAction !== "";
+      actions.diagnose.button.disabled = busy;
+      actions.seed.button.disabled = busy;
+      actions.resolve.button.disabled = busy || !diagnosedTicket || resolutionSaved;
+      samplePicker.disabled = busy;
+      ticket.readOnly = activeAction === "diagnose";
+      outcome.disabled = !diagnosedTicket;
+      outcome.readOnly = busy || resolutionSaved;
+    }
+
+    async function post(action, body) {
+      const response = await fetch("/" + action, {
+        method: "POST",
+        ...(body && {
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }),
+      });
+      if (!response.ok) {
+        const message = action === "diagnose" && response.status === 503
+          ? "No matching evidence. Load sample memory and try again."
+          : actions[action].error;
+        return { error: message };
+      }
+      return { data: await response.json() };
+    }
+
+    async function perform(action, body, onSuccess) {
+      if (activeAction) return;
+      const control = actions[action];
+      const originalLabel = control.button.textContent;
+      const actionHadFocus = document.activeElement === control.button;
+      activeAction = action;
+      control.button.textContent = control.pending;
+      status(action, control.progress);
+      if (action === "diagnose" && result.hidden) emptyTitle.textContent = "Checking store memory…";
+      updateControls();
+
+      let succeeded = false;
+      try {
+        const { data, error } = await post(action, body);
+        if (error) {
+          status(action, error, "error");
+        } else if (onSuccess(data)) {
+          succeeded = true;
+        } else {
+          status(action, control.error, "error");
+        }
+      } catch {
+        status(action, control.error, "error");
+      } finally {
+        activeAction = "";
+        control.button.textContent = originalLabel;
+        updateControls();
+        if (action === "diagnose") emptyTitle.textContent = "No diagnosis yet";
+        if (document.activeElement === document.body) {
+          if (succeeded && action === "diagnose") {
+            diagnosisHeading.focus();
+          } else if (actionHadFocus) {
+            const focusTarget = control.button.disabled ? outcome : control.button;
+            focusTarget.focus();
+          }
+        }
+      }
+    }
+
+    function isText(value) {
+      return typeof value === "string" && value.trim() !== "";
+    }
+
+    function renderFinding(container, value) {
+      if (Array.isArray(value)) {
+        const list = document.createElement("ul");
+        for (const item of value) {
+          const line = document.createElement("li");
+          line.textContent = item;
+          list.append(line);
+        }
+        container.replaceChildren(list);
+      } else {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = value;
+        container.replaceChildren(paragraph);
+      }
+    }
+
+    function renderDiagnosis(data, submittedTicket) {
+      if (!data || !isText(data.severity) || !isText(data.memory_evidence_raw)) return false;
+      for (const field of findings.keys()) {
+        const value = data[field];
+        if (!isText(value) && !(Array.isArray(value) && value.length && value.every(isText))) return false;
+      }
+
+      const level = data.severity.trim().match(/^(critical|high|medium|low|info)\b/i)?.[0].toLowerCase();
+      severity.dataset.level = level ?? "";
+      severity.textContent = data.card_source === "cognee_memory_fallback_no_openai"
+        ? "Memory only"
+        : level ? level[0].toUpperCase() + level.slice(1) + " severity" : "Severity unclear";
+      severity.hidden = false;
+      for (const [field, container] of findings) renderFinding(container, data[field]);
+      rawMemoryValue.textContent = data.memory_evidence_raw;
+      rawMemory.open = false;
+
+      if (diagnosedTicket !== submittedTicket) {
+        outcome.value = "";
+        resolutionSaved = false;
+        resolutionPanel.open = false;
+        status("resolve", "");
+      }
+      diagnosedTicket = submittedTicket;
+      emptyResult.hidden = true;
+      result.hidden = false;
+      expandButton.hidden = false;
+      return true;
+    }
+
+    function readEntry(entry, emptyMessage) {
+      const value = entry.value.trim();
+      entry.setCustomValidity(value ? "" : emptyMessage);
+      if (!value) entry.reportValidity();
+      return value;
+    }
+
+    for (const [entry, action] of [[ticket, "diagnose"], [outcome, "resolve"]]) {
+      entry.addEventListener("input", () => {
+        entry.setCustomValidity("");
+        status(action, "");
+      });
+    }
+
+    expandButton.addEventListener("click", () => {
+      expandedDiagnosis.append(result);
+      expandedDiagnosis.showModal();
+    });
+
+    expandedDiagnosis.addEventListener("close", () => {
+      resultLocation.after(result);
+      expandButton.focus();
+    });
+
+    const sampleComplaints = {
+      privacy: "A customer says her order page showed someone else’s order and delivery address. What happened?",
+      checkout: "Several customers say their cards were declined at checkout. What should we check?",
+      crm: "Recent paying customers are missing from our delivery contact list. What should we check?",
+      payment: "An order says it was paid, but our payment provider has no matching confirmation. What should we check?",
+    };
+    samplePicker.addEventListener("change", () => {
+      const complaint = sampleComplaints[samplePicker.value];
+      if (!complaint) return;
+      ticket.value = complaint;
+      samplePicker.value = "";
+      ticket.dispatchEvent(new Event("input"));
+      ticket.focus();
+    });
+
+    document.getElementById("diagnose-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (activeAction) return;
+      const value = readEntry(ticket, "Enter a customer complaint.");
+      if (value) perform("diagnose", { ticket: value }, (data) => renderDiagnosis(data, value));
+    });
+
+    actions.seed.button.addEventListener("click", () => {
+      perform("seed", null, (data) => {
+        if (data?.ok !== true || !Array.isArray(data.datasets)) return false;
+        status("seed", "Sample memory loaded.", "success");
+        return true;
+      });
+    });
+
+    document.getElementById("resolve-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (activeAction || !diagnosedTicket || resolutionSaved) return;
+      const value = readEntry(outcome, "Enter the resolution outcome.");
+      if (!value) return;
+      perform("resolve", { outcome: value }, (data) => {
+        if (data?.ok !== true) return false;
+        resolutionSaved = true;
+        status("resolve", "Resolution saved to store memory.", "success");
+        return true;
+      });
+    });
+  </script>
+</body>
+</html>

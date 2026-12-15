@@ -1,0 +1,51 @@
+so main is already updated, i think my teammate push to main thats why tehre is a conflict on main i guess and so now we have the backend logic from my teammate right?
+
+---
+
+my firend send some credential and i added it in the env but not the correct format can you update that for me
+
+---
+
+so now hte full flow of the project should work like intended right?
+
+---
+
+so now how can we test this? and aint this suppose to be tailor for a ,erchan or a business owner only? but what if there is no codebase then how can we actually diagnose tho idk because right now we just rely on the shared knowledge base from cognee, but in that knowledge base are all populate entry, fake data
+we can use some github or some codebaes to integrate into this website to show that if there is actually a bug we can use the tool to debug and stuff no? still dont get the use case of this?
+
+---
+
+bruh memory and triage is just like a simple database or fullstakc application, meaning that this is nothing more than a basic intro to CS fullstack app bruh 
+we can also use entire. 
+my teammate just pushed hte code. where is the payment issue coming from? and can we use entire to display the log of the chat sessions and then in the incident triage, when the user rpeort: broken api, we can use entire to fetch the chat hisotry as well sa the chat activity and then we say: chat make the call wrong here, vibe code here, .... and the fix, save that mistake or pboem into cognee so the next chat esison wont make the smae mistake agian? do you think that is a good approach and do we also need to have a fake chat sesison to populate some action on the demo codebase sowe can show how we integrate entire
+
+---
+
+do you think that we need a developer tab or something to store all the informatin from entire? like the log itself? because this is pertry hard to demo that we are using entire and cognee. i think the hard part is showing that we are using cognee to show that the agent learn from what ever is in the shared knowledge base. to be honest this project couldve been better if we go with the vibecoding workflow
+but i would say we dont have to worry that much about the work on cognee, my teammate gonna handle that, we ocuso on integrating entire and way to show the judge how we integrate entire 
+and did we merge with feat/shopkeeper
+
+---
+
+my teammate muse fix the merge. deploy again and then hold off the plan for now. give me the plan in prompt tho, and we will combine that prompt with my teammate cognee prompt to work on both feature then 
+for now pull from main and then deploy again so i know what are we having and what are we missing
+
+---
+
+make the landing oage for me 
+not copy 100% but use inspire by this: https://usecaddie.app/ 
+mix between animated video adn image, as well as forntend skills make that look better for me 
+also make the storefront website look better using the forntend skilsl that i install as well 
+spawn sub agent to help you with the storefront, the main session should focus on improvig the landing page to make it looks better
+
+---
+
+actually use the alike website https://alike.dev/demo?utm_source=chatgpt.com
+
+---
+
+something like that make it looks godo for me
+
+---
+
+Implement the plan.

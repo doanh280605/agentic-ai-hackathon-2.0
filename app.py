@@ -14,6 +14,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from openai import APIError, AsyncOpenAI
 from pydantic import BaseModel, StringConstraints, ValidationError
+from development_evidence import development_evidence
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
@@ -90,8 +91,8 @@ async def _cloud_remember(text, dataset):
         f"multipart/form-data; boundary={boundary}")
 
 
-async def _cloud_recall(question):
-    body = json.dumps({"query": question, "datasets": DATASETS}).encode()
+async def _cloud_recall(question, datasets=None):
+    body = json.dumps({"query": question, "datasets": DATASETS if datasets is None else datasets}).encode()
     results = await asyncio.to_thread(
         _cloud_call, "POST", "/api/v1/recall", body, "application/json")
     if isinstance(results, str):
@@ -288,3 +289,8 @@ async def resolve(body: Outcome):
 @app.get("/", response_class=FileResponse)
 def home():
     return FileResponse(ROOT / "dashboard.html", media_type="text/html")
+
+
+@app.get("/development-evidence")
+def get_development_evidence():
+    return development_evidence()

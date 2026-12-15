@@ -33,8 +33,10 @@ For Cognee Cloud, set both `COGNEE_SERVICE_URL` and `COGNEE_API_KEY` in `.env`. 
 2. Load sample memory once. Choose **Order privacy**, click **Diagnose complaint**, and open **View retrieved memory**. Point out prior incident `INC-1090` and the rule that customers may only see their own orders.
 3. Restart Uvicorn with the same Cognee storage or cloud tenant. Open a fresh tab and diagnose the same complaint without loading memory again. Show that the same incident and rule are still retrieved.
 4. Choose **Record resolution** and save a synthetic outcome tagged with `INC-1090`. Diagnose again and show the saved outcome in the retrieved evidence.
-5. Run `entire checkpoint explain 01M9XNZGYGTS67HYBZ0RYE665W` to show the decision to surface retrieved evidence and stop when memory has no evidence.
+5. Open the linked commit under **Development evidence** to review the session behind the decision to surface retrieved context and stop when memory has no evidence.
 
 ## Entire
 
 Enable Entire for your coding agent before application development in each checkout. Confirm with `entire status`. Use `entire checkpoint list` and `entire checkpoint explain <id> --full` to review a decision and its transcript before sharing.
+
+Use the [development memory commands](docs/demo.md#development-memory) to save and recall the reviewed lesson in Cognee.

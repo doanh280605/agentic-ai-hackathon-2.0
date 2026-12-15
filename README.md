@@ -17,6 +17,8 @@ cp -n .env.example .env
 
 Before starting Uvicorn, set `OPENAI_API_KEY` and `LLM_API_KEY` in the ignored `.env` using the team’s OpenAI key. Open [localhost:8000](http://127.0.0.1:8000), click **Load sample memory** once, choose **Order privacy** under **Use sample**, then click **Diagnose complaint**. Use synthetic information only.
 
+For Cognee Cloud, set both `COGNEE_SERVICE_URL` and `COGNEE_API_KEY` in `.env`. The dashboard can show a memory-only result if OpenAI formatting is unavailable.
+
 ## Memory flow
 
 - **Load sample memory** loads the fictional store reference and codebase map, business rules, and incident history into the `codebase_map`, `business_rules`, and `incident_history` datasets.

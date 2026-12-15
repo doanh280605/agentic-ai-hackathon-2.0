@@ -449,7 +449,9 @@
 
       const level = data.severity.trim().match(/^(critical|high|medium|low|info)\b/i)?.[0].toLowerCase();
       severity.dataset.level = level ?? "";
-      severity.textContent = level ? level[0].toUpperCase() + level.slice(1) + " severity" : "Severity unclear";
+      severity.textContent = data.card_source === "cognee_memory_fallback_no_openai"
+        ? "Memory only"
+        : level ? level[0].toUpperCase() + level.slice(1) + " severity" : "Severity unclear";
       severity.hidden = false;
       for (const [field, container] of findings) renderFinding(container, data[field]);
       rawMemoryValue.textContent = data.memory_evidence_raw;

@@ -1,0 +1,87 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>BloomBox - Fresh flowers, weekly</title>
+<style>
+body{font-family:system-ui;margin:0;background:#fff8f3;color:#2b2118}
+header{background:#7a4a2b;color:#fff;padding:18px 32px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:30px}.tag{opacity:.85}
+main{max-width:980px;margin:28px auto;padding:0 20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#fff;border:1px solid #ead9c8;border-radius:14px;padding:18px}
+.price{font-weight:700;color:#7a4a2b}
+button{background:#7a4a2b;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:15px;cursor:pointer;margin:6px 6px 6px 0}
+input{padding:10px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+.problem{background:#fdecec;border:1px solid #e5a3a3;border-radius:14px;padding:18px;margin-top:18px}
+.ok{background:#eef7ee;border:1px solid #a9cfa9;border-radius:14px;padding:18px;margin-top:18px}
+small{color:#776}.banner{background:#fff3cd;padding:10px 32px;font-size:14px}
+</style></head><body>
+<div class="banner">Fictional sample store built by Maya, a first-time coder. Intentionally flawed for the Shopkeeper demo. Do not deploy.</div>
+<header><div><h1>BloomBox</h1><div class="tag">Fresh flowers, weekly. Vibe-coded by Maya in three weekends.</div></div>
+<div>Logged in as <b>Customer A</b> (alice@example.com)</div></header>
+<main>
+<h2>This week's boxes</h2>
+<div class="grid">
+<div class="card"><h3>Sunshine Box</h3><p>Sunflowers and daisies.</p><p class="price">$39 / week</p><button>Subscribe</button></div>
+<div class="card"><h3>Rose Box</h3><p>Red and pink roses.</p><p class="price">$49 / week</p><button>Subscribe</button></div>
+<div class="card"><h3>Garden Box</h3><p>Seasonal mixed stems.</p><p class="price">$44 / week</p><button>Subscribe</button></div>
+</div>
+
+<h2>Track your order</h2>
+<div class="card">
+<p>Your order link: <code>bloombox.example/orders/<span id="oid">1001</span></code></p>
+<input id="orderId" value="1001"> <button onclick="track()">Track order</button>
+<div id="result"></div>
+</div>
+
+<h2>Try checkout</h2>
+<div class="card">
+<p>Sunshine Box, $39/week. Card ending 4242, Chase. Billing ZIP is below the fold on mobile and optional since the Dec 8 redesign.</p>
+<input id="zip" placeholder="Billing ZIP (optional)"> <button onclick="checkout()">Pay $39</button>
+<div id="checkoutResult"></div>
+</div>
+
+<h2>Behind the scenes, integrations</h2>
+<div class="card">
+<button onclick="crm()">Run CRM sync</button>
+<button onclick="webhook()">Send fake Stripe webhook</button>
+<div id="integrationResult"></div>
+</div>
+
+<h2>Problems happening right now</h2>
+<div id="problems"></div>
+</main>
+<script>
+const orders={
+ "1001":{owner:"Customer A (you)",item:"Sunshine Box",address:"12 Rose Lane, San Jose",status:"Out for delivery"},
+ "1002":{owner:"Customer B",item:"Rose Box",address:"88 Secret Street, Palo Alto",status:"Delivered"}};
+function track(){
+ const id=document.getElementById('orderId').value.trim();
+ document.getElementById('oid').textContent=id;
+ const o=orders[id], r=document.getElementById('result');
+ if(!o){r.innerHTML='<p>No such order.</p>';return;}
+ const mine=id==="1001";
+ r.innerHTML=`<div class="${mine?'ok':'problem'}"><h3>Order ${id}: ${o.item}</h3>
+ <p>Owner: ${o.owner}<br>Delivery address: <b>${o.address}</b><br>Status: ${o.status}</p>
+ ${mine?'<p>This is your order. All good.</p>':'<p><b>PROBLEM:</b> You are Customer A, but changing the number in the link showed you Customer B\'s order and home address. The orders API never checks who owns the order. This is INC-1090, flagged Nov 5, never fixed.</p>'}
+ </div>`;
+}
+function showProblems(){
+ document.getElementById('problems').innerHTML=`
+ <div class="problem"><h3>1. Customer data exposure (today's ticket)</h3><p>Orders API returns any order by ID, no owner check. Rule broken: a customer must only ever see their own orders.</p></div>
+ <div class="problem"><h3>2. Checkout dropped billing ZIP (INC-1042, Oct 21)</h3><p>Dec 8 redesign hid billing ZIP on mobile. Chase cards failed address verification, auth rate fell, about $11,400 in orders at risk.</p></div>
+ <div class="problem"><h3>3. CRM sync silently broken (INC-1103, Nov 26)</h3><p>CRM renamed customer_email to email. Sync still sends the old field, so new paying customers never appear in the CRM.</p></div>
+ <div class="problem"><h3>4. Stripe webhook trusts anyone</h3><p>Webhook handler marks orders paid without verifying the Stripe signature. A fake request could mark an unpaid order paid.</p></div>`;
+}
+function checkout(){
+ const zip=document.getElementById('zip').value.trim();
+ document.getElementById('checkoutResult').innerHTML = zip
+  ? '<div class="ok"><h3>Payment approved</h3><p>Billing ZIP sent, Chase address verification passed.</p></div>'
+  : '<div class="problem"><h3>Payment declined</h3><p><b>PROBLEM:</b> No billing ZIP was sent, so Chase address verification failed. This is INC-1042: the Dec 8 redesign hid the ZIP field, auth rate fell, about $11,400 in orders at risk. Maya only sees "declined", not why.</p></div>';
+}
+function crm(){
+ document.getElementById('integrationResult').innerHTML='<div class="problem"><h3>CRM sync ran, nobody arrived</h3><p><b>PROBLEM:</b> Sync sent field <code>customer_email</code>, but the CRM renamed it to <code>email</code> on Nov 24. New paying customers never appear in the CRM, so delivery updates stop. INC-1103, silent since Nov 26.</p></div>';
+}
+function webhook(){
+ document.getElementById('integrationResult').innerHTML='<div class="problem"><h3>Order marked paid, no payment taken</h3><p><b>PROBLEM:</b> The webhook handler never verifies the Stripe signature, so this fake request marked an unpaid order paid. Rule broken: an order is only paid after Stripe confirms.</p></div>';
+}
+track();
+</script></body></html>

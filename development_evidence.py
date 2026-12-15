@@ -27,8 +27,7 @@ def is_price_regression(ticket):
     )
 
 
-def development_evidence(price_regression=False):
-    checkpoint, commit = (PRICE_CHECKPOINT, PRICE_COMMIT) if price_regression else (CHECKPOINT, COMMIT)
+def checkpoint_verified(commit, checkpoint):
     try:
         checkpoint_ref = f"refs/entire/checkpoints/{checkpoint[-2:]}/{checkpoint}"
         subprocess.run(
@@ -43,16 +42,23 @@ def development_evidence(price_regression=False):
             check=True, timeout=3,
         )
         metadata = json.loads(lookup.stdout)
-        verified = isinstance(metadata, dict) and metadata.get("checkpoint_id") == checkpoint
+        return isinstance(metadata, dict) and metadata.get("checkpoint_id") == checkpoint
     except (OSError, subprocess.SubprocessError, ValueError):
-        verified = False
+        return False
 
+
+def entire_commit_url(commit):
+    return f"https://entire.io/{REPO}/commit/{commit}"
+
+
+def development_evidence(price_regression=False):
+    checkpoint, commit = (PRICE_CHECKPOINT, PRICE_COMMIT) if price_regression else (CHECKPOINT, COMMIT)
     return {
-        "status": "live" if verified else "recorded",
+        "status": "live" if checkpoint_verified(commit, checkpoint) else "recorded",
         "scope": "BloomBox Sunshine Box demo regression" if price_regression else "Shopkeeper development decision",
         "checkpoint_id": checkpoint,
         "commit": commit,
-        "entire_url": f"https://entire.io/{REPO}/commit/{commit}",
+        "entire_url": entire_commit_url(commit),
         "explanation": (
             "The demo commit added a multiplier to reproduce an inflated Sunshine Box display price. "
             "The change updates the storefront text and leaves checkout logic untouched."

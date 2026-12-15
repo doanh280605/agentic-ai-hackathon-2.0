@@ -14,6 +14,8 @@ Use a local Shopkeeper server at port 8000 with the OpenAI key loaded from ignor
 
 ## Development memory
 
+For a major code change, open **Save development lesson** under **Store memory**. Enter the full commit SHA, its published Entire checkpoint, what changed, why it changed, and what you verified. Shopkeeper checks the commit and checkpoint together and saves one reviewed lesson per commit in `development_lessons`.
+
 Sync the reviewed lesson once, then recall it from a fresh process using the same Cognee configuration.
 
 ```sh
@@ -22,6 +24,13 @@ Sync the reviewed lesson once, then recall it from a fresh process using the sam
 ```
 
 `--dry-run` previews the reviewed lesson and its checkpoint and commit references. Cognee stores these in `development_lessons`. The full session remains in Entire, and customer triage continues to retrieve from its existing datasets.
+
+## Send a diagnosis to a coding agent
+
+1. In Shopkeeper, choose **Wrong display price** under **Use sample**, then click **Diagnose complaint**. The owner sees the impact and next step. **View technical details** contains the evidence and Entire link.
+2. Click **Copy for my agent** and paste the handoff into a local coding session. The copied text contains the incident ID and helper commands. The helper reads its scoped credential from ignored local storage.
+3. The coding agent investigates, makes the fix in its repo, and runs checks. It uses the helper to send a draft containing the short summary, full fix commit SHA, and verification results. A summary by itself appears as **Fix pending**.
+4. Back in Shopkeeper, review the draft and click **Save resolution**. Shopkeeper writes the approved outcome and source references to `incident_history`. Share reviewed summaries and keep the full session in Entire.
 
 ## 90-second pitch
 

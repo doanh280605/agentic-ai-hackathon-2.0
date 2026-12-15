@@ -130,6 +130,14 @@
     .memory .status:empty { display: none; }
     .memory .button { border-color: #bfd5c4; background: #f9fdf8; color: var(--pine); }
     .memory .button:hover:not(:disabled) { background: var(--paper); border-color: #86a88d; }
+    .lesson-panel { grid-column: 1 / -1; border-top: 1px solid #cbded0; }
+    .lesson-form { display: grid; gap: 9px; }
+    .lesson-form label { display: grid; gap: 4px; font-size: .8rem; font-weight: 650; }
+    .lesson-form input, .lesson-form textarea {
+      width: 100%; min-width: 0; min-height: 36px; padding: 6px 9px;
+      border: 1px solid #cddacf; border-radius: 7px; background: #f9fbf7; color: var(--ink);
+      font: inherit; font-weight: 450;
+    }
 
     .empty-result {
       display: grid; align-content: center; justify-items: center; gap: 9px; min-height: 197px; padding: 14px;
@@ -163,10 +171,22 @@
       white-space: pre-line; overflow-wrap: anywhere;
     }
     .finding ul { padding-left: 18px; }
-    .finding-summary, .finding-evidence, .raw-memory, .development-evidence { grid-column: 1 / -1; }
+    .owner-summary { margin-top: 4px; }
+    .owner-summary .finding { border-bottom: 0; }
+    .owner-summary .finding + .finding { border-top: 1px solid var(--line); }
+    .owner-summary .next-step {
+      padding: 11px 12px; margin: 3px 0 9px;
+      border: 1px solid #cbded0; border-radius: 8px; background: var(--mint);
+    }
+    .next-step h3 { color: var(--pine); }
+    .next-step .button { margin-top: 9px; }
+    .handoff-prompt { min-height: 75px; margin-top: 8px; font-size: .8rem; }
+    .finding-evidence, .raw-memory, .development-evidence { grid-column: 1 / -1; }
     .development-evidence a { color: var(--pine); overflow-wrap: anywhere; }
     .finding-summary p { color: var(--ink); font-size: 1rem; }
     details summary { color: var(--pine); font-size: .82rem; font-weight: 700; padding-block: 10px; }
+    .technical-details { border-top: 1px solid var(--line); }
+    .technical-details > summary, .resolution > summary { min-height: 42px; align-content: center; }
     .raw-memory pre {
       max-height: 26rem; overflow: auto; margin: 0 0 10px; padding: 10px; border: 1px solid var(--line);
       border-radius: 7px; background: #f5f8f3; white-space: pre-wrap; overflow-wrap: anywhere;
@@ -176,17 +196,6 @@
     .resolution textarea { min-height: 86px; }
     .resolution .button { margin-top: 8px; }
 
-    #expanded-diagnosis {
-      width: min(calc(100% - 24px), 850px); max-height: calc(100dvh - 30px);
-      border: 1px solid var(--line); border-radius: 13px; padding: 0 18px 15px; background: var(--paper); color: var(--ink);
-      box-shadow: 0 16px 70px #0b211d46;
-    }
-    #expanded-diagnosis::backdrop { background: #1427207a; backdrop-filter: blur(3px); }
-    .expanded-head {
-      position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 9px;
-      padding-block: 12px; margin-bottom: 9px; border-bottom: 1px solid var(--line); background: var(--paper);
-    }
-    body:has(#expanded-diagnosis[open]) { overflow: hidden; }
     @media (max-width: 700px) {
       .frame { width: calc(100% - 24px); }
       main.frame { padding-top: 18px; }
@@ -221,6 +230,7 @@
             <h2 id="complaint-heading">Customer complaint</h2>
             <select id="sample-picker" class="button button-subtle sample-picker" aria-label="Use sample">
               <option value="">Use sample</option>
+              <option value="price">Wrong display price</option>
               <option value="privacy">Order privacy</option>
               <option value="checkout">Checkout decline</option>
               <option value="crm">Missing contacts</option>
@@ -240,56 +250,90 @@
           </div>
           <button id="seed-button" class="button" type="button">Load sample memory</button>
           <p id="seed-status" class="status" role="status"></p>
+          <details class="lesson-panel">
+            <summary>Save development lesson</summary>
+            <form id="lesson-form" class="lesson-form">
+              <label>Fix or change commit <input name="commit" required pattern="[a-f0-9]{40}" title="Enter the full 40-character commit SHA."></label>
+              <label>Entire checkpoint <input name="checkpoint" required maxlength="26"></label>
+              <label>What changed <textarea name="summary" rows="2" maxlength="1000" required></textarea></label>
+              <label>Why it changed <textarea name="reason" rows="2" maxlength="1000" required></textarea></label>
+              <label>What was verified <textarea name="verification" rows="2" maxlength="1000" required></textarea></label>
+              <button class="button" type="submit">Save lesson to Cognee</button>
+              <p id="lesson-status" class="status" role="status"></p>
+            </form>
+          </details>
         </section>
       </div>
 
       <section class="panel diagnosis" aria-labelledby="diagnosis-heading">
         <header class="diagnosis-head">
           <h2 id="diagnosis-heading" tabindex="-1">Diagnosis</h2>
-          <button id="expand-diagnosis" class="button button-subtle" type="button" aria-haspopup="dialog" hidden>Expand</button>
         </header>
         <div class="empty-result" id="empty-result">
           <div class="paper-stack" aria-hidden="true"></div>
           <h3 class="empty-title" id="empty-title">No diagnosis yet</h3>
         </div>
 
-        <div id="result-location" hidden></div>
         <div id="result" hidden>
           <p class="severity" id="severity"></p>
-          <div class="findings">
+          <div class="owner-summary">
             <div class="finding finding-summary">
               <h3>What happened</h3>
               <div id="what-happened"></div>
             </div>
-            <div class="finding finding-evidence">
-              <h3>Evidence</h3>
-              <div id="evidence"></div>
+            <div class="finding" id="impact-finding" hidden>
+              <h3>What it means for your store</h3>
+              <div id="impact"></div>
             </div>
-            <div class="finding">
-              <h3>Recommended fix</h3>
-              <div id="fix"></div>
+            <div class="finding next-step">
+              <h3>What to do now</h3>
+              <div id="next-step"></div>
+              <button id="copy-agent" type="button" class="button button-primary">Copy for my agent</button>
+              <p id="handoff-status" class="status" role="status"></p>
+              <textarea id="handoff-prompt" class="handoff-prompt" aria-label="Agent handoff to copy" readonly hidden></textarea>
             </div>
-            <div class="finding">
-              <h3>How to verify</h3>
-              <div id="verify"></div>
-            </div>
-            <details class="raw-memory" id="raw-memory">
-              <summary>View retrieved memory</summary>
-              <pre id="raw-memory-value" tabindex="0" aria-label="Retrieved memory"></pre>
-            </details>
-            <section class="finding development-evidence" aria-labelledby="development-heading">
-              <h3 id="development-heading">Development evidence</h3>
-              <p id="development-status" role="status"></p>
-              <p id="development-decision" hidden></p>
-              <p id="development-links" hidden>
-                Checkpoint <code id="development-checkpoint"></code><br>
-                <a id="development-commit" target="_blank" rel="noopener noreferrer"></a>
-              </p>
-            </section>
           </div>
+
+          <details class="technical-details" id="technical-details">
+            <summary>View technical details</summary>
+            <div class="findings">
+              <div class="finding finding-evidence">
+                <h3>Evidence</h3>
+                <div id="evidence"></div>
+              </div>
+              <div class="finding">
+                <h3>Recommended fix</h3>
+                <div id="fix"></div>
+              </div>
+              <div class="finding">
+                <h3>How to verify</h3>
+                <div id="verify"></div>
+              </div>
+              <details class="raw-memory" id="raw-memory">
+                <summary>View retrieved memory</summary>
+                <pre id="raw-memory-value" tabindex="0" aria-label="Retrieved memory"></pre>
+              </details>
+              <section class="finding development-evidence" aria-labelledby="development-heading">
+                <h3 id="development-heading">Development evidence</h3>
+                <p id="development-status" role="status"></p>
+                <p id="development-decision" hidden></p>
+                <p id="development-links" hidden>
+                  Checkpoint <code id="development-checkpoint"></code><br>
+                  <a id="development-commit" target="_blank" rel="noopener noreferrer"></a>
+                </p>
+              </section>
+            </div>
+          </details>
 
           <details class="resolution" id="resolution-panel">
             <summary>Record resolution</summary>
+            <section id="agent-review" class="finding" aria-labelledby="draft-heading" hidden>
+              <h3 id="draft-heading">Agent draft</h3>
+              <p id="draft-summary"></p>
+              <p id="draft-commit" hidden></p>
+              <p id="draft-verification" hidden></p>
+              <button id="approve-draft" class="button button-primary" type="button" hidden>Save resolution</button>
+            </section>
             <form id="resolve-form">
               <textarea id="outcome" name="outcome" aria-label="Resolution outcome" maxlength="2000" placeholder="Describe what changed and how you verified the fix." required disabled></textarea>
               <button id="resolve-button" class="button button-primary" type="submit" disabled>Mark resolved</button>
@@ -301,13 +345,6 @@
     </div>
   </main>
 
-  <dialog id="expanded-diagnosis" aria-labelledby="expanded-title">
-    <header class="expanded-head">
-      <h2 id="expanded-title">Diagnosis</h2>
-      <form method="dialog"><button class="button button-subtle" type="submit" autofocus>Back to desk</button></form>
-    </header>
-  </dialog>
-
   <script>
     const ticket = document.getElementById("ticket");
     const outcome = document.getElementById("outcome");
@@ -316,11 +353,23 @@
     const emptyResult = document.getElementById("empty-result");
     const emptyTitle = document.getElementById("empty-title");
     const result = document.getElementById("result");
-    const resultLocation = document.getElementById("result-location");
-    const expandButton = document.getElementById("expand-diagnosis");
-    const expandedDiagnosis = document.getElementById("expanded-diagnosis");
     const severity = document.getElementById("severity");
+    const technicalDetails = document.getElementById("technical-details");
+    const impactFinding = document.getElementById("impact-finding");
+    const impact = document.getElementById("impact");
+    const nextStep = document.getElementById("next-step");
+    const copyAgent = document.getElementById("copy-agent");
+    const handoffStatus = document.getElementById("handoff-status");
+    const handoffPrompt = document.getElementById("handoff-prompt");
     const resolutionPanel = document.getElementById("resolution-panel");
+    const resolveForm = document.getElementById("resolve-form");
+    const agentReview = document.getElementById("agent-review");
+    const draftSummary = document.getElementById("draft-summary");
+    const draftCommit = document.getElementById("draft-commit");
+    const draftVerification = document.getElementById("draft-verification");
+    const approveDraft = document.getElementById("approve-draft");
+    const lessonForm = document.getElementById("lesson-form");
+    const lessonStatus = document.getElementById("lesson-status");
     const rawMemory = document.getElementById("raw-memory");
     const rawMemoryValue = document.getElementById("raw-memory-value");
     const findings = new Map([
@@ -357,6 +406,23 @@
     let activeAction = "";
     let diagnosedTicket = "";
     let resolutionSaved = false;
+    let handoff = null;
+    let currentDiagnosis = null;
+    const handoffStorageKey = "shopkeeper-active-handoff";
+
+    function storeHandoff(state) {
+      try {
+        if (!state) {
+          sessionStorage.removeItem(handoffStorageKey);
+          return;
+        }
+        const { id, owner_token, helper } = state;
+        const diagnosis = { ...currentDiagnosis, memory_evidence_raw: "Run the diagnosis again to reload retrieved memory." };
+        sessionStorage.setItem(handoffStorageKey, JSON.stringify({ id, owner_token, helper, diagnosis, ticket: diagnosedTicket }));
+      } catch {
+        // The handoff remains usable in the current page if browser storage is unavailable.
+      }
+    }
 
     function status(action, message, tone = "") {
       actions[action].status.dataset.tone = tone;
@@ -368,6 +434,7 @@
       actions.diagnose.button.disabled = busy;
       actions.seed.button.disabled = busy;
       actions.resolve.button.disabled = busy || !diagnosedTicket || resolutionSaved;
+      copyAgent.disabled = busy || resolutionSaved || Boolean(handoff?.creating);
       samplePicker.disabled = busy;
       ticket.readOnly = activeAction === "diagnose";
       outcome.disabled = !diagnosedTicket;
@@ -434,6 +501,10 @@
       return typeof value === "string" && value.trim() !== "";
     }
 
+    function findingText(value) {
+      return Array.isArray(value) ? value.join("\n") : value;
+    }
+
     function renderFinding(container, value) {
       if (Array.isArray(value)) {
         const list = document.createElement("ul");
@@ -474,6 +545,146 @@
       }
     }
 
+    async function handoffRequest(path, body, ownerToken) {
+      const headers = {};
+      if (ownerToken) headers.Authorization = `Bearer ${ownerToken}`;
+      if (body) headers["Content-Type"] = "application/json";
+      const response = await fetch(path, {
+        method: body ? "POST" : "GET", headers, cache: "no-store",
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(isText(data.detail) ? data.detail : "Check the fields and try again.");
+      return data;
+    }
+
+    function renderDraft(state, data) {
+      if (state.saved && !data.saved) return;
+      state.saved = data.saved;
+      state.expired = data.expired;
+      if (data.saved) {
+        resolutionSaved = true;
+        approveDraft.hidden = true;
+        status("resolve", "Resolution saved to store memory.", "success");
+        updateControls();
+        return;
+      }
+      if (data.draft && state.revision !== data.revision) {
+        state.revision = data.revision;
+        agentReview.hidden = false;
+        resolutionPanel.open = true;
+        draftSummary.textContent = data.draft.summary;
+        draftCommit.textContent = data.draft.commit ? `Agent-reported fix commit ${data.draft.commit}` : "Fix pending";
+        draftCommit.hidden = false;
+        draftVerification.textContent = data.draft.verification ? `Agent-reported checks: ${data.draft.verification}` : "";
+        draftVerification.hidden = !data.draft.verification;
+        approveDraft.hidden = !data.draft.commit;
+        handoffStatus.textContent = data.draft.commit ? "Your agent sent a resolution to review." : "Your agent sent an update. The fix is pending.";
+        status("resolve", data.draft.commit ? "Review the fix and checks before saving." : "The fix is still pending.");
+      }
+      if (data.expired && !data.draft?.commit) {
+        handoffStatus.textContent = "This handoff expired. Copy a new one if your agent is still working.";
+      }
+    }
+
+    async function pollDraft(state) {
+      if (state !== handoff || state.saved) return;
+      try {
+        const data = await handoffRequest(`/handoffs/${state.id}`, null, state.owner_token);
+        if (state !== handoff) return;
+        renderDraft(state, data);
+      } catch {
+        if (state === handoff) handoffStatus.textContent = "Can’t check for a draft right now. Retrying…";
+      }
+      if (state === handoff && !state.saved && !state.expired) {
+        setTimeout(() => pollDraft(state), 2500);
+      }
+    }
+
+    copyAgent.addEventListener("click", async () => {
+      const copy = handoff && !handoff.expired;
+      const state = copy ? handoff : {};
+      state.creating = true;
+      handoff = state;
+      updateControls();
+      try {
+        if (!copy) {
+          const data = await handoffRequest("/handoffs", {
+            ticket: diagnosedTicket,
+            summary: findingText(currentDiagnosis.what_happened),
+            next_step: findingText(currentDiagnosis.next_step || currentDiagnosis.fix),
+            evidence: findingText(currentDiagnosis.evidence),
+            recommended_fix: findingText(currentDiagnosis.fix),
+            verify: findingText(currentDiagnosis.verify),
+          });
+          if (state !== handoff) return;
+          Object.assign(state, data);
+          storeHandoff(state);
+          resolveForm.hidden = true;
+          agentReview.hidden = true;
+          approveDraft.hidden = true;
+          status("resolve", "Waiting for your agent’s draft.");
+          pollDraft(state);
+        }
+        const helper = "'" + state.helper.replaceAll("'", "'\\''") + "'";
+        const command = `python3 ${helper}`;
+        const prompt = `Help me fix Shopkeeper incident ${state.id}. Run ${command} read ${state.id} to get the diagnosis and Entire reference. Work in my repo and verify any fix. Send a draft with ${command} draft ${state.id} --summary "What changed" --commit FULL_FIX_SHA --verification "Checks run and results". If the fix is pending, send only --summary. I’ll review and save the resolution in Shopkeeper.`;
+        try {
+          await navigator.clipboard.writeText(prompt);
+          if (state !== handoff) return;
+          handoffPrompt.hidden = true;
+          handoffStatus.textContent = "Copied. Paste the handoff into your coding agent.";
+        } catch {
+          if (state !== handoff) return;
+          handoffPrompt.value = prompt;
+          handoffPrompt.hidden = false;
+          handoffPrompt.select();
+          handoffStatus.textContent = "Copy the selected handoff and paste it into your coding agent.";
+        }
+      } catch (error) {
+        if (state !== handoff) return;
+        handoff = null;
+        handoffStatus.textContent = error.message || "Couldn’t create the handoff. Try again.";
+      } finally {
+        state.creating = false;
+        updateControls();
+      }
+    });
+
+    approveDraft.addEventListener("click", async () => {
+      const state = handoff;
+      if (!state || state.saved || approveDraft.disabled) return;
+      approveDraft.disabled = true;
+      status("resolve", "Saving the resolution to store memory.");
+      try {
+        await handoffRequest(`/handoffs/${state.id}/resolution`, { revision: state.revision }, state.owner_token);
+        if (state === handoff) renderDraft(state, { saved: true });
+      } catch (error) {
+        if (state === handoff) status("resolve", error.message || "Couldn’t save the resolution. Try again.", "error");
+      } finally {
+        approveDraft.disabled = false;
+      }
+    });
+
+    lessonForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = lessonForm.querySelector("button");
+      button.disabled = true;
+      lessonStatus.dataset.tone = "";
+      lessonStatus.textContent = "Verifying the checkpoint and saving the lesson…";
+      try {
+        const data = await handoffRequest("/development-lessons", Object.fromEntries(new FormData(lessonForm)));
+        lessonStatus.dataset.tone = "success";
+        lessonStatus.textContent = data.already_saved ? "A lesson for this commit is already saved." : "Development lesson saved to Cognee.";
+        lessonForm.reset();
+      } catch (error) {
+        lessonStatus.dataset.tone = "error";
+        lessonStatus.textContent = error.message || "Couldn’t save the lesson. Try again.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+
     function renderDiagnosis(data, submittedTicket) {
       if (!data || !isText(data.severity) || !isText(data.memory_evidence_raw)) return false;
       for (const field of findings.keys()) {
@@ -488,19 +699,29 @@
         : level ? level[0].toUpperCase() + level.slice(1) + " severity" : "Severity unclear";
       severity.hidden = false;
       for (const [field, container] of findings) renderFinding(container, data[field]);
+      impactFinding.hidden = !isText(data.impact);
+      if (!impactFinding.hidden) renderFinding(impact, data.impact);
+      renderFinding(nextStep, isText(data.next_step) ? data.next_step : data.fix);
       rawMemoryValue.textContent = data.memory_evidence_raw;
       rawMemory.open = false;
+      technicalDetails.open = false;
 
       if (diagnosedTicket !== submittedTicket) {
+        handoff = null;
+        storeHandoff(null);
+        handoffStatus.textContent = "";
+        handoffPrompt.hidden = true;
+        resolveForm.hidden = false;
+        agentReview.hidden = true;
         outcome.value = "";
         resolutionSaved = false;
         resolutionPanel.open = false;
         status("resolve", "");
       }
       diagnosedTicket = submittedTicket;
+      currentDiagnosis = data;
       emptyResult.hidden = true;
       result.hidden = false;
-      expandButton.hidden = false;
       loadDevelopmentEvidence(data.development_evidence);
       return true;
     }
@@ -519,17 +740,8 @@
       });
     }
 
-    expandButton.addEventListener("click", () => {
-      expandedDiagnosis.append(result);
-      expandedDiagnosis.showModal();
-    });
-
-    expandedDiagnosis.addEventListener("close", () => {
-      resultLocation.after(result);
-      expandButton.focus();
-    });
-
     const sampleComplaints = {
+      price: "The Sunshine Box price on my BloomBox storefront looks 100× too high, but the checkout total is correct.",
       privacy: "A customer says her order page showed someone else’s order and delivery address. What happened?",
       checkout: "Several customers say their cards were declined at checkout. What should we check?",
       crm: "Recent paying customers are missing from our delivery contact list. What should we check?",
@@ -559,7 +771,7 @@
       });
     });
 
-    document.getElementById("resolve-form").addEventListener("submit", (event) => {
+    resolveForm.addEventListener("submit", (event) => {
       event.preventDefault();
       if (activeAction || !diagnosedTicket || resolutionSaved) return;
       const value = readEntry(outcome, "Enter the resolution outcome.");
@@ -571,6 +783,21 @@
         return true;
       });
     });
+
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(handoffStorageKey));
+      if (saved && renderDiagnosis(saved.diagnosis, saved.ticket)) {
+        ticket.value = saved.ticket;
+        handoff = { id: saved.id, owner_token: saved.owner_token, helper: saved.helper };
+        storeHandoff(handoff);
+        resolveForm.hidden = true;
+        status("resolve", "Checking for your agent’s draft…");
+        updateControls();
+        pollDraft(handoff);
+      }
+    } catch {
+      storeHandoff(null);
+    }
   </script>
 </body>
 </html>

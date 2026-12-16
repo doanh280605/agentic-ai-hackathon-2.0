@@ -1,0 +1,51 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9Y3AQ3G8VEDKG1YW25RDTG4",
+  "session_id": "01a27bbd-8f01-7c32-985b-246d098673f8",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-16T00:16:42.019368Z",
+  "branch": "fix/bloombox-price-handoff",
+  "checkpoints_count": 2,
+  "save_step_count": 1,
+  "files_touched": [
+    "dashboard.html",
+    "sample_store/storefront.html"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.2-sol",
+  "turn_id": "847d8b127d56",
+  "checkpoint_transcript_start": 2111,
+  "transcript_lines_at_start": 2111,
+  "compact_transcript_start": 567,
+  "token_usage": {
+    "input_tokens": 9046,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 5118714,
+    "output_tokens": 3433,
+    "api_call_count": 17
+  },
+  "session_token_usage": {
+    "input_tokens": 301772,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 49845281,
+    "output_tokens": 92467,
+    "api_call_count": 285
+  },
+  "redaction": {
+    "replacements": 423,
+    "layers": {
+      "betterleaks": 18,
+      "connection_string": 8,
+      "credential_key": 0,
+      "credential_value": 7,
+      "credentialed_uri": 6,
+      "entropy": 402,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 27
+  }
+}

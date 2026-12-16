@@ -1,0 +1,23 @@
+what the fuck is the fucking demo incident? you know what revert all the shit back to what we have before, this storefront is not even that important in the demo anyway
+
+---
+
+continue
+
+---
+
+did yo udelete the cognee? or revert to the previous commit and then merge with the 2 new commits i guessed? because order 1002 should return something else not "Order unavailabel. Chekc the number for your own order"
+ that is not true and a wrong message
+
+---
+
+just revert all back to the og storefront before we add those UI slop
+
+---
+
+okay so what commit are teh current main branch on? i mean wha tcommit does the main branch had?
+
+---
+
+merge to main for me then 
+[Image #1] then user cllick teh open order privacy case in ... they should auto matically fill out the customer complaint automatically

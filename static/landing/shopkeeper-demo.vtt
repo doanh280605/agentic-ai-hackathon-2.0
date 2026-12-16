@@ -1,10 +1,10 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.200
-Before the fix, BloomBox displayed $3,900 for Sunshine Box. It now displays $39.
+00:00:00.000 --> 00:00:04.700
+Maya introduces her flower shop, then sits at her laptop.
 
-00:00:04.200 --> 00:00:08.200
-Shopkeeper traces the price discrepancy to a commit and an Entire checkpoint.
+00:00:04.700 --> 00:00:07.250
+Her storefront goes live, and order and payment errors appear.
 
-00:00:08.200 --> 00:00:12.500
-The desk offers a developer handoff with a recommendation and a verification step.
+00:00:07.250 --> 00:00:10.000
+Maya sees the errors in her editor. The Shopkeeper dashboard appears beside her.

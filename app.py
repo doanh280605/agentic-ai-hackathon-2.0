@@ -487,6 +487,11 @@ def home():
     return FileResponse(ROOT / "landing.html", media_type="text/html")
 
 
+@app.get("/media/maya-story.mp4", response_class=FileResponse)
+def maya_story():
+    return FileResponse(ROOT / "recordings" / "15-maya-story-shopkeeper.mp4", media_type="video/mp4")
+
+
 @app.get("/desk", response_class=FileResponse)
 def desk():
     return FileResponse(ROOT / "dashboard.html", media_type="text/html")

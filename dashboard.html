@@ -318,6 +318,8 @@
                 <h3 id="development-heading">Development evidence</h3>
                 <p id="development-status" role="status"></p>
                 <p id="development-decision" hidden></p>
+                <button id="simplify-entire" class="button" type="button">Explain simply</button>
+                <p id="development-simple" hidden></p>
                 <p id="development-links" hidden>
                   Checkpoint <code id="development-checkpoint"></code><br>
                   <a id="development-commit" target="_blank" rel="noopener noreferrer"></a>
@@ -807,5 +809,17 @@
       storeHandoff(null);
     }
   </script>
+<script>
+document.getElementById("simplify-entire")?.addEventListener("click", async (e) => {
+  e.target.disabled = true; e.target.textContent = "Simplifying...";
+  try {
+    const data = await (await fetch("/simplify-entire")).json();
+    const el = document.getElementById("development-simple");
+    el.textContent = data.simple; el.hidden = false;
+    e.target.textContent = "Explain simply";
+  } catch { e.target.textContent = "Try again"; }
+  e.target.disabled = false;
+});
+</script>
 </body>
 </html>

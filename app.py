@@ -89,6 +89,9 @@ class AgentDraft(BaseModel):
     summary: ShortText
     commit: CommitSHA | None = None
     verification: ShortText | None = None
+    business_rules: ShortText | None = None
+    development_learnings: ShortText | None = None
+    incident_response: ShortText | None = None
 
     @model_validator(mode="after")
     def check_fix_report(self):
@@ -441,6 +444,12 @@ async def approve_resolution(incident_id: str, body: ResolutionApproval, credent
             f'{source_label} ({source["scope"]}): {source["checkpoint_id"]}. {source["entire_url"]}'
         )
         await remember_note(note, "incident_history")
+        if draft.get("business_rules"):
+            await remember_note("Owner-approved rule update: " + draft["business_rules"], "business_rules")
+        if draft.get("development_learnings"):
+            await remember_note("Owner-approved development learning: " + draft["development_learnings"], DATASET)
+        if draft.get("incident_response"):
+            await remember_note("Owner-approved incident response: " + draft["incident_response"], "incident_history")
         handoffs.finish_handoff(incident_id)
     return {"ok": True}
 
@@ -491,3 +500,27 @@ def storefront():
 @app.get("/development-evidence")
 def get_development_evidence():
     return development_evidence()
+
+
+@app.get("/simplify-entire")
+async def simplify_entire():
+    """Plain-words version of the Entire development decision for the owner."""
+    evidence = development_evidence()
+    explanation = evidence.get("explanation") or "No development decision recorded yet."
+    simple = None
+    if client:
+        try:
+            result = await client.chat.completions.create(
+                model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+                messages=[{"role": "system", "content": "Rewrite for a non-technical shop owner. Three short sentences: what changed, why, what to watch. No jargon."},
+                          {"role": "user", "content": explanation}],
+            )
+            simple = result.choices[0].message.content
+        except Exception:
+            simple = None
+    if not simple:
+        simple = ("What changed: " + explanation.split(". ")[0] + ". "
+                  "Why it matters: your diagnosis only answers when memory has real evidence, so it will not guess. "
+                  "What to watch: if it says no evidence, load sample memory and try again.")
+    return {"checkpoint_id": evidence.get("checkpoint_id"), "simple": simple,
+            "source": "openai" if client and simple else "template"}

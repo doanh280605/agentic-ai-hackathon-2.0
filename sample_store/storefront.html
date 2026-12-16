@@ -36,7 +36,7 @@ small{color:#776}.banner{background:#fff3cd;padding:10px 32px;font-size:14px}
   <main>
     <h2>This week’s boxes</h2>
     <div class="grid">
-      <div class="card"><h3>Sunshine Box</h3><p>Sunflowers and daisies.</p><p class="price">$3,900 / week</p><button type="button" data-box="Sunshine Box" data-price="39">Subscribe</button></div>
+      <div class="card"><h3>Sunshine Box</h3><p>Sunflowers and daisies.</p><p class="price">$3,900 / week</p><button type="button" data-box="Sunshine Box" data-price="39" data-price-mismatch>Subscribe</button></div>
       <div class="card"><h3>Rose Box</h3><p>Red and pink roses.</p><p class="price">$49 / week</p><button type="button" data-box="Rose Box" data-price="49">Subscribe</button></div>
       <div class="card"><h3>Garden Box</h3><p>Seasonal mixed stems.</p><p class="price">$44 / week</p><button type="button" data-box="Garden Box" data-price="44">Subscribe</button></div>
     </div>
@@ -55,6 +55,7 @@ small{color:#776}.banner{background:#fff3cd;padding:10px 32px;font-size:14px}
     <h2>Try checkout</h2>
     <div class="card">
       <p id="checkout-total">Sunshine Box, $39 per week</p>
+      <a class="report" id="price-report" href="/desk?sample=price">Report this price mismatch in Shopkeeper</a>
       <form id="checkout-form">
         <label>Billing ZIP <input id="billing-zip" placeholder="Billing ZIP (optional)" inputmode="numeric" autocomplete="off" maxlength="5" aria-describedby="checkout-result"></label>
         <button id="pay" type="submit">Pay $39</button>
@@ -88,6 +89,7 @@ small{color:#776}.banner{background:#fff3cd;padding:10px 32px;font-size:14px}
     const orderReport = document.getElementById("order-report");
     const checkoutForm = document.getElementById("checkout-form");
     const checkoutTotal = document.getElementById("checkout-total");
+    const priceReport = document.getElementById("price-report");
     const zip = document.getElementById("billing-zip");
     const pay = document.getElementById("pay");
     const checkoutResult = document.getElementById("checkout-result");
@@ -105,6 +107,7 @@ small{color:#776}.banner{background:#fff3cd;padding:10px 32px;font-size:14px}
     document.querySelectorAll("[data-box]").forEach((button) => {
       button.addEventListener("click", () => {
         checkoutTotal.textContent = `${button.dataset.box}, $${button.dataset.price} per week`;
+        priceReport.hidden = !button.hasAttribute("data-price-mismatch");
         pay.textContent = `Pay $${button.dataset.price}`;
         checkoutForm.reset();
         clearCheckoutResult();

@@ -3,317 +3,125 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="description" content="BloomBox is Shopkeeper’s demo flower shop.">
-  <title>BloomBox | Weekly flowers</title>
-  <link rel="icon" href="data:,">
+  <title>BloomBox - Fresh flowers, weekly</title>
   <style>
-    :root {
-      --cream: #faf5ec;
-      --paper: #fffaf4;
-      --ink: #30271f;
-      --muted: #605348;
-      --wine: #802f41;
-      --wine-dark: #612231;
-      --line: #dbccbe;
-      --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
 
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; color: var(--ink); background: var(--cream); font: 1rem/1.5 var(--sans); }
-    h1, h2, h3, p { margin: 0; }
-    img { display: block; width: 100%; height: 100%; object-fit: cover; }
-    button, a { -webkit-tap-highlight-color: transparent; }
-    button { font: inherit; }
-    a { color: inherit; }
-    :focus-visible { outline: 2px solid var(--wine); outline-offset: 4px; }
-    .frame { width: min(calc(100% - 48px), 1210px); margin-inline: auto; }
-    .skip {
-      position: fixed; z-index: 3; top: 8px; left: 8px; transform: translateY(-160%);
-      padding: 8px 12px; border-radius: 6px; background: var(--paper); color: var(--wine-dark);
-    }
-    .skip:focus { transform: translateY(0); }
+body{font-family:system-ui;margin:0;background:#fff8f3;color:#2b2118}
+header{background:#7a4a2b;color:#fff;padding:18px 32px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:30px}.tag{opacity:.85}
+main{max-width:980px;margin:28px auto;padding:0 20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#fff;border:1px solid #ead9c8;border-radius:14px;padding:18px}
+.price{font-weight:700;color:#7a4a2b}
+button{background:#7a4a2b;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:15px;cursor:pointer;margin:6px 6px 6px 0}
+input{padding:10px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+.problem{background:#fdecec;border:1px solid #e5a3a3;border-radius:14px;padding:18px;margin-top:18px}
+.ok{background:#eef7ee;border:1px solid #a9cfa9;border-radius:14px;padding:18px;margin-top:18px}
+small{color:#776}.banner{background:#fff3cd;padding:10px 32px;font-size:14px}
 
-    .masthead { border-bottom: 1px solid var(--line); background: var(--paper); }
-    .masthead .frame { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 66px; }
-    .wordmark { font: 700 1.7rem/.95 var(--serif); letter-spacing: -.08em; text-decoration: none; }
-    .wordmark span { color: var(--wine); }
-    nav { display: flex; align-items: center; gap: clamp(12px, 3vw, 27px); }
-    nav a { display: flex; align-items: center; min-height: 44px; text-decoration: none; font-size: .84rem; font-weight: 650; }
-    nav a:hover, footer a:hover { color: var(--wine); text-decoration: underline; text-underline-offset: 4px; }
-
-    .hero { display: grid; grid-template-columns: minmax(0, .81fr) minmax(0, 1fr); align-items: center; gap: clamp(22px, 5.2vw, 72px); padding-block: 28px 62px; }
-    .hero-copy { padding-block: 20px; }
-    h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.067em; line-height: 1.02; text-wrap: balance; }
-    h1 { font-size: clamp(3.45rem, 6.85vw, 7.25rem); }
-    h1 em { display: block; color: var(--wine); font-weight: 400; }
-    .hero-copy .button { margin-top: 22px; }
-    .button {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
-      padding: 9px 15px; border: 1px solid transparent; border-radius: 6px;
-      background: var(--wine); color: white; cursor: pointer; text-decoration: none;
-      font-size: .84rem; font-weight: 670; line-height: 1.2;
-      transition: background-color .16s, border-color .16s;
-    }
-    .button:hover { background: var(--wine-dark); }
-    .button.secondary { border-color: var(--line); background: var(--paper); color: var(--wine-dark); }
-    .button.secondary:hover { border-color: var(--wine); background: #f8eae8; }
-    .button:disabled { color: var(--muted); border-color: var(--line); background: #eee5da; cursor: default; }
-    .feature-photo { margin: 0; aspect-ratio: 4 / 3; background: #e7ccaa; border-radius: 6px 52px 6px 6px; overflow: hidden; }
-    .feature-photo img { object-position: center 52%; }
-
-    .collection { padding-block: 0 60px; scroll-margin-top: 24px; }
-    .collection-header { display: flex; align-items: end; justify-content: space-between; gap: 10px 22px; border-top: 1px solid var(--line); padding-block: 21px 20px; }
-    h2 { font-size: clamp(2.3rem, 4.3vw, 4rem); }
-    .catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-    .product { min-width: 0; display: grid; grid-template-rows: auto 1fr; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
-    .product img { aspect-ratio: 5 / 4; height: auto; background: #ead4c4; }
-    .product-copy { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .product h3 { font: 700 1.28rem/1.1 var(--serif); letter-spacing: -.035em; }
-    .product-copy > div > p { margin-top: 5px; color: var(--muted); font-size: .88rem; }
-    .product-action { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px 9px; }
-    .price { font-size: .95rem; font-weight: 700; color: var(--wine-dark); }
-    .unit { color: var(--muted); font-weight: 500; font-size: .77rem; white-space: nowrap; }
-    .store-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .store-tool { padding: 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
-    .store-tool h3 { font: 700 1.28rem/1.2 var(--serif); }
-    .store-tool p { margin-block: 6px 10px; font-size: .88rem; color: var(--muted); }
-    .store-tool .button { margin-bottom: 7px; }
-    .store-tool a { color: var(--wine-dark); font-size: .85rem; }
-    .order-lookup { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 10px; }
-    .order-lookup label { width: 100%; font-size: .87rem; font-weight: 650; }
-    .order-lookup input { width: 9rem; max-width: 100%; min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
-    .store-tool summary { cursor: pointer; font-size: .85rem; font-weight: 650; }
-
-    footer { background: var(--paper); border-top: 1px solid var(--line); }
-    footer .frame { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 15px; min-height: 62px; padding-block: 12px; }
-    footer p { color: var(--muted); font-size: .85rem; }
-    footer a { font-size: .85rem; font-weight: 650; text-decoration: none; }
-
-    dialog {
-      width: min(calc(100% - 24px), 465px); max-height: calc(100dvh - 24px);
-      border: 1px solid var(--line); border-radius: 11px; padding: 20px; background: var(--paper); color: var(--ink);
-      box-shadow: 0 20px 72px #30271f3b;
-    }
-    dialog::backdrop { background: #30271f74; backdrop-filter: blur(3px); }
-    .preview-header, .preview-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .preview-header h2 { font-size: clamp(1.8rem, 7vw, 2.6rem); }
-    .preview-total { margin: 17px 0 13px; padding-block: 12px; border-block: 1px solid var(--line); }
-    .preview-total p { font-size: .87rem; color: var(--muted); }
-    .preview-note { margin-top: 10px; font-size: .78rem; color: var(--muted); }
-    .checkout-form { display: grid; gap: 10px; }
-    .checkout-form label { font-size: .87rem; font-weight: 650; }
-    .checkout-form input {
-      width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line);
-      border-radius: 6px; background: var(--cream); color: var(--ink); font: inherit;
-    }
-    .checkout-form input[aria-invalid="true"] { border-color: var(--wine); }
-    .checkout-form .button { justify-self: start; }
-    .checkout-status { font-size: .87rem; }
-    .checkout-status:empty { display: none; }
-    .checkout-status[data-result="declined"] { color: var(--wine-dark); }
-    .checkout-report { font-size: .85rem; color: var(--wine-dark); }
-
-    @media (max-width: 780px) {
-      .frame { width: calc(100% - 32px); }
-      .hero { gap: 16px; padding-bottom: 38px; }
-      .feature-photo { height: 92%; border-top-right-radius: 34px; }
-      .product-copy { padding: 11px; }
-      .catalog { gap: 10px; }
-    }
-    @media (max-width: 620px) {
-      .masthead .frame { min-height: 57px; }
-      .hero { grid-template-columns: 1fr; padding-block: 13px 38px; }
-      .hero-copy { padding: 12px 0 0; }
-      h1 { font-size: clamp(3.25rem, 12vw, 5.45rem); }
-      .hero-copy .button { margin-top: 16px; }
-      .feature-photo { height: auto; }
-      .collection-header { align-items: start; flex-direction: column; padding-block: 15px; }
-      .catalog { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-      .store-tools { grid-template-columns: minmax(0, 1fr); }
-      .product-copy { padding: 13px; }
-      .collection { padding-bottom: 35px; }
-    }
-    @media (max-width: 420px) {
-      .masthead .frame, nav { gap: 8px; }
-      nav a { font-size: .77rem; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; }
-    }
+    [hidden] { display: none !important; }
+    header a { color: white; }
+    .feedback:empty { display: none; }
+    .feedback[data-state="declined"] { color: #8d2525; }
+    .report { display: block; width: fit-content; color: #704023; }
+    @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to storefront</a>
-  <header class="masthead">
-    <div class="frame">
-      <a class="wordmark" href="/storefront" aria-label="BloomBox storefront">Bloom<span>Box</span></a>
-      <nav aria-label="Storefront">
-        <a href="#collection">Bouquets</a>
-        <a href="#store-tools">Store tools</a>
-        <a href="/desk">Desk</a>
-      </nav>
-    </div>
+  <div class="banner">Fictional sample store built by Maya for the Shopkeeper demo.</div>
+  <header>
+    <div><h1>BloomBox</h1><div class="tag">Fresh flowers, weekly. Vibe-coded by Maya in three weekends.</div></div>
+    <a href="/desk">Open Shopkeeper</a>
   </header>
+  <main>
+    <h2>This week’s boxes</h2>
+    <div class="grid">
+      <div class="card"><h3>Sunshine Box</h3><p>Sunflowers and daisies.</p><p class="price">$3,900 / week</p><button type="button" data-box="Sunshine Box" data-price="39">Subscribe</button></div>
+      <div class="card"><h3>Rose Box</h3><p>Red and pink roses.</p><p class="price">$49 / week</p><button type="button" data-box="Rose Box" data-price="49">Subscribe</button></div>
+      <div class="card"><h3>Garden Box</h3><p>Seasonal mixed stems.</p><p class="price">$44 / week</p><button type="button" data-box="Garden Box" data-price="44">Subscribe</button></div>
+    </div>
 
-  <main id="main" class="frame">
-    <section class="hero" aria-labelledby="storefront-heading">
-      <div class="hero-copy">
-        <h1 id="storefront-heading">Flowers, <em>delivered weekly.</em></h1>
-        <a class="button" href="#collection">Browse bouquets <span aria-hidden="true">↘</span></a>
-      </div>
-      <figure class="feature-photo">
-        <img src="/static/storefront/bloombox-hero.webp" width="1080" height="810" alt="A hand-wrapped bouquet of sunflowers, daisies, and coral flowers" fetchpriority="high">
-      </figure>
-    </section>
+    <h2>Track your order</h2>
+    <div class="card">
+      <p>Your sample order: <code>1001</code></p>
+      <form id="order-form">
+        <label>Order number <input id="order-number" value="1001" inputmode="numeric" maxlength="12" required></label>
+        <button type="submit">Track order</button>
+      </form>
+      <p class="feedback" id="order-result" role="status"></p>
+      <a class="report" id="order-report" href="/desk?sample=privacy" hidden>Open order privacy case in Shopkeeper</a>
+    </div>
 
-    <section class="collection" id="collection" aria-labelledby="collection-heading">
-      <div class="collection-header">
-        <h2 id="collection-heading">Bouquets</h2>
-      </div>
-      <div class="catalog">
-        <article class="product">
-          <img src="/static/storefront/sunshine.webp" width="600" height="480" alt="Sunflowers and white daisies in the Sunshine Box" loading="lazy">
-          <div class="product-copy">
-            <div><h3>Sunshine Box</h3><p>Sunflowers and daisies.</p></div>
-            <div class="product-action">
-              <p class="price">$<span id="sunshinePrice">39</span> <span class="unit">/ week</span></p>
-              <button class="button secondary" type="button" data-preview="sunshine" aria-label="Buy Sunshine Box">Buy box</button>
-            </div>
-          </div>
-        </article>
-        <article class="product">
-          <img src="/static/storefront/rose.webp" width="600" height="480" alt="Dusty pink and red roses in the Rose Box" loading="lazy">
-          <div class="product-copy">
-            <div><h3>Rose Box</h3><p>Pink and red roses.</p></div>
-            <div class="product-action">
-              <p class="price">$49 <span class="unit">/ week</span></p>
-              <button class="button secondary" type="button" data-preview="rose" aria-label="Buy Rose Box">Buy box</button>
-            </div>
-          </div>
-        </article>
-        <article class="product">
-          <img src="/static/storefront/garden.webp" width="600" height="480" alt="Airy meadow flowers and greenery in the Garden Box" loading="lazy">
-          <div class="product-copy">
-            <div><h3>Garden Box</h3><p>Mixed seasonal flowers.</p></div>
-            <div class="product-action">
-              <p class="price">$44 <span class="unit">/ week</span></p>
-              <button class="button secondary" type="button" data-preview="garden" aria-label="Buy Garden Box">Buy box</button>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-    <section class="collection" id="store-tools" aria-labelledby="incidents">
-      <div class="collection-header">
-        <h2 id="incidents">Demo incidents</h2>
-        <p>Try BloomBox’s sample orders and integrations.</p>
-      </div>
-      <div class="store-tools">
-        <article class="store-tool">
-          <h3>Track your order</h3>
-          <form class="order-lookup" id="order-lookup">
-            <label for="order-number">Order number</label>
-            <input id="order-number" value="1001" inputmode="numeric" maxlength="12" required>
-            <button class="button secondary" type="submit">Track order</button>
-          </form>
-          <p id="order-result" role="status" hidden></p>
-          <details>
-            <summary>Review the order privacy report</summary>
-            <p>A shopper reported seeing order details that were not theirs. BloomBox flagged the report for review.</p>
-            <a href="/desk?sample=privacy">Open order privacy complaint</a>
-          </details>
-        </article>
-        <article class="store-tool">
-          <h3>Delivery contacts</h3>
-          <p>Check whether recent subscribers made it into the delivery list.</p>
-          <button class="button secondary" type="button" data-show-result="crm-result" aria-controls="crm-result">Run sample CRM sync</button>
-          <div id="crm-result" role="status" hidden>
-            <p>Sync completed. Zero new contacts were added, and the new subscriber is still missing from the delivery list.</p>
-            <a href="/desk?sample=crm">Open missing contacts complaint</a>
-          </div>
-        </article>
-        <article class="store-tool">
-          <h3>Payment confirmation</h3>
-          <p>Compare the store’s payment status with the provider’s confirmation.</p>
-          <button class="button secondary" type="button" data-show-result="payment-result" aria-controls="payment-result">Check sample payment</button>
-          <div id="payment-result" role="status" hidden>
-            <p>The store marked the order paid. The provider has no matching confirmation. This order needs review.</p>
-            <a href="/desk?sample=payment">Open unconfirmed payment complaint</a>
-          </div>
-        </article>
-        <article class="store-tool">
-          <h3>Sunshine Box price</h3>
-          <p>Replay the original price report. The checkout total stays at $39.</p>
-          <button class="button secondary" id="replay-price" type="button" aria-pressed="false">Show reported price</button>
-          <div id="price-result" role="status" hidden>
-            <p>The Sunshine Box card is now showing the reported $3,900 price. Checkout still shows $39.</p>
-            <a href="/desk?sample=price">Open price mismatch complaint</a>
-          </div>
-        </article>
-      </div>
-    </section>
+    <h2>Try checkout</h2>
+    <div class="card">
+      <p id="checkout-total">Sunshine Box, $39 per week</p>
+      <form id="checkout-form">
+        <label>Billing ZIP <input id="billing-zip" placeholder="Billing ZIP (optional)" inputmode="numeric" autocomplete="off" maxlength="5" aria-describedby="checkout-result"></label>
+        <button id="pay" type="submit">Pay $39</button>
+      </form>
+      <p class="feedback" id="checkout-result" role="status"></p>
+      <a class="report" id="checkout-report" href="/desk?sample=checkout" hidden>Open checkout complaint in Shopkeeper</a>
+      <small>Sample checkout. No real payment is processed.</small>
+    </div>
+
+    <h2>Behind the scenes, integrations</h2>
+    <div class="card">
+      <button type="button" data-check="contacts">Run CRM sync</button>
+      <button type="button" data-check="payment">Check sample payment</button>
+      <p class="feedback" id="integration-result" role="status"></p>
+      <a class="report" id="integration-report" href="/desk" hidden>Open complaint in Shopkeeper</a>
+    </div>
+
+    <h2 id="incidents">Problems happening right now</h2>
+    <div class="problem">
+      <p><a href="/desk?sample=privacy">Order privacy</a> — a shopper reported seeing another customer’s order details.</p>
+      <p><a href="/desk?sample=checkout">Checkout decline</a> — a missing billing ZIP caused the sample payment to be declined.</p>
+      <p><a href="/desk?sample=crm">Missing contacts</a> — new paying customers are missing from the CRM list.</p>
+      <p><a href="/desk?sample=payment">Unconfirmed payment</a> — the store shows paid, but there is no confirmation.</p>
+      <p><a href="/desk?sample=price">Price mismatch</a> — Sunshine Box shows $3,900 on the shelf and $39 at checkout.</p>
+    </div>
   </main>
-
-  <footer>
-    <div class="frame">
-      <p>BloomBox demo store</p>
-      <a href="/desk">Open incident desk</a>
-    </div>
-  </footer>
-
-  <dialog id="checkout-preview" aria-labelledby="preview-name">
-    <div class="preview-header">
-      <h2 id="preview-name">Sunshine Box</h2>
-      <form method="dialog"><button class="button secondary" type="submit" autofocus>Close</button></form>
-    </div>
-    <div class="preview-total">
-      <p>Weekly checkout total</p>
-      <strong id="preview-price">$39</strong>
-    </div>
-    <form id="checkout-form" class="checkout-form">
-      <label for="billing-zip">Billing ZIP</label>
-      <input id="billing-zip" inputmode="numeric" autocomplete="off" maxlength="5" aria-describedby="checkout-status">
-      <button class="button" id="preview-pay" type="submit">Pay $39</button>
-      <p id="checkout-status" class="checkout-status" role="status"></p>
-      <a id="checkout-report" class="checkout-report" href="/desk?sample=checkout" hidden>Open checkout complaint in Shopkeeper</a>
-    </form>
-    <p class="preview-note">Demo checkout. No real payment is processed.</p>
-  </dialog>
-
   <script>
-    const checkout = {
-      sunshine: { name: "Sunshine Box", weeklyPrice: 39 },
-      rose: { name: "Rose Box", weeklyPrice: 49 },
-      garden: { name: "Garden Box", weeklyPrice: 44 }
-    };
-    const preview = document.getElementById("checkout-preview");
-    const previewName = document.getElementById("preview-name");
-    const price = document.getElementById("preview-price");
-    const pay = document.getElementById("preview-pay");
+    const orderForm = document.getElementById("order-form");
+    const orderNumber = document.getElementById("order-number");
+    const orderResult = document.getElementById("order-result");
+    const orderReport = document.getElementById("order-report");
     const checkoutForm = document.getElementById("checkout-form");
+    const checkoutTotal = document.getElementById("checkout-total");
     const zip = document.getElementById("billing-zip");
-    const status = document.getElementById("checkout-status");
-    const report = document.getElementById("checkout-report");
+    const pay = document.getElementById("pay");
+    const checkoutResult = document.getElementById("checkout-result");
+    const checkoutReport = document.getElementById("checkout-report");
+    const integrationResult = document.getElementById("integration-result");
+    const integrationReport = document.getElementById("integration-report");
 
-    function resetCheckoutStatus() {
+    function clearCheckoutResult() {
       zip.removeAttribute("aria-invalid");
-      status.textContent = "";
-      status.removeAttribute("data-result");
-      report.hidden = true;
+      checkoutResult.textContent = "";
+      delete checkoutResult.dataset.state;
+      checkoutReport.hidden = true;
     }
 
-    document.querySelectorAll("[data-preview]").forEach((button) => {
+    document.querySelectorAll("[data-box]").forEach((button) => {
       button.addEventListener("click", () => {
-        const box = checkout[button.dataset.preview];
-        previewName.textContent = box.name;
-        price.textContent = "$" + box.weeklyPrice;
-        pay.textContent = "Pay $" + box.weeklyPrice;
+        checkoutTotal.textContent = `${button.dataset.box}, $${button.dataset.price} per week`;
+        pay.textContent = `Pay $${button.dataset.price}`;
         checkoutForm.reset();
-        resetCheckoutStatus();
-        preview.showModal();
+        clearCheckoutResult();
+        zip.focus();
       });
+    });
+
+    orderForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const number = orderNumber.value.trim();
+      const privacyCase = number === "1002";
+      orderResult.textContent = number === "1001"
+        ? "Order 1001 · Sunshine Box · Out for delivery."
+        : privacyCase
+          ? "Order 1002 · BloomBox order privacy incident. The original report described another customer’s details appearing on the order page."
+          : "No sample order matches that number.";
+      orderReport.hidden = !privacyCase;
     });
 
     checkoutForm.addEventListener("submit", (event) => {
@@ -321,40 +129,27 @@
       const billingZip = zip.value.trim();
       const approved = /^\d{5}$/.test(billingZip);
       zip.setAttribute("aria-invalid", String(!approved));
-      report.hidden = approved;
-      status.dataset.result = approved ? "approved" : "declined";
-      status.textContent = approved ? "Demo payment approved." : billingZip
+      checkoutResult.dataset.state = approved ? "approved" : "declined";
+      checkoutResult.textContent = approved ? "Demo payment approved." : billingZip
         ? "Payment declined. Enter a five-digit billing ZIP and try again."
-        : "Payment declined. The billing ZIP was missing. Enter it and try again.";
+        : "Payment declined. The billing ZIP was missing.";
+      checkoutReport.hidden = approved;
     });
 
-    zip.addEventListener("input", resetCheckoutStatus);
+    zip.addEventListener("input", clearCheckoutResult);
 
-    const orderResult = document.getElementById("order-result");
-    document.getElementById("order-lookup").addEventListener("submit", (event) => {
-      event.preventDefault();
-      const ownOrder = document.getElementById("order-number").value.trim() === "1001";
-      orderResult.textContent = ownOrder
-        ? "Order 1001 · Sunshine Box · Out for delivery."
-        : "Order unavailable. Check the number for your own order.";
-      orderResult.hidden = false;
-    });
-
-    document.querySelectorAll("[data-show-result]").forEach((button) => {
+    const sampleChecks = {
+      contacts: { message: "Sync completed. Zero new contacts were added.", complaint: "/desk?sample=crm" },
+      payment: { message: "The store shows this order as paid. Payment confirmation is missing.", complaint: "/desk?sample=payment" },
+    };
+    document.querySelectorAll("[data-check]").forEach((button) => {
       button.addEventListener("click", () => {
-        document.getElementById(button.dataset.showResult).hidden = false;
+        const check = sampleChecks[button.dataset.check];
+        integrationResult.textContent = check.message;
+        integrationReport.href = check.complaint;
+        integrationReport.hidden = false;
       });
     });
-
-    const replayPrice = document.getElementById("replay-price");
-    replayPrice.addEventListener("click", () => {
-      const showingReport = replayPrice.getAttribute("aria-pressed") !== "true";
-      replayPrice.setAttribute("aria-pressed", String(showingReport));
-      replayPrice.textContent = showingReport ? "Show corrected price" : "Show reported price";
-      document.getElementById("sunshinePrice").textContent = showingReport ? "3,900" : "39";
-      document.getElementById("price-result").hidden = !showingReport;
-    });
-
   </script>
 </body>
 </html>
